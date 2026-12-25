@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel & Resort QA Suite</title>
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --ok-bg: #dcfce7; --ok-ink: #166534;
+      --warn-bg: #fef3c7; --warn-ink: #92400e;
+      --bad-bg: #fee2e2; --bad-ink: #991b1b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 16px 20px; display: flex; flex-wrap: wrap;
+      gap: 12px; align-items: center; justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    .role-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    select, input, textarea, button {
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font-size: 0.95rem;
+    }
+    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #e2e8f0; color: var(--ink); }
+    nav.tabs {
+      display: flex; gap: 6px; padding: 12px 20px; background: #fff;
+      border-bottom: 1px solid var(--border); overflow-x: auto;
+    }
+    .tab-btn { background: #f1f5f9; color: var(--ink); white-space: nowrap; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    main { max-width: 1120px; margin: 20px auto; padding: 0 16px 40px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .kpi { font-size: 1.7rem; font-weight: 700; color: var(--primary-dark); }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .field { margin-bottom: 12px; }
+    .alert { padding: 12px 14px; border-radius: 10px; margin: 10px 0; font-weight: 600; display: none; }
+    .alert.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
+    .alert.warn { display: block; background: var(--warn-bg); color: var(--warn-ink); }
+    .alert.bad { display: block; background: var(--bad-bg); color: var(--bad-ink); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: right; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad-ink); }
+    @media print { nav.tabs, .no-print, header .role-bar { display: none !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>نظام إدارة الجودة وسلامة الغذاء — الفنادق والمنتجعات</h1>
+      <small>NFSA • ISO 22000 • E-Crystal • PrevSafe • EFSA • SFDA • Dubai Municipality • USDA</small>
+    </div>
+    <div class="role-bar">
+      <label for="roleSelect" style="color:#fff;margin:0;">الدور:</label>
+      <select id="roleSelect">
+        <option value="Quality Doctor">Quality Doctor</option>
+        <option value="Admin">Admin</option>
+        <option value="Inspector">Inspector</option>
+      </select>
+      <button class="secondary" onclick="window.print()">طباعة / PDF</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="dashboard">لوحة التحكم</button>
+    <button class="tab-btn" data-tab="receiving">استلام الموردين (NFSA)</button>
+    <button class="tab-btn" data-tab="inspection">فحص وتفتيش جديد</button>
+    <button class="tab-btn" data-tab="capa">سجل CAPA والنتائج</button>
+    <button class="tab-btn" data-tab="whitelist">إدارة القائمة البيضاء</button>
+  </nav>
+
+  <main>
+    <section id="dashboard" class="panel active">
+      <div class="grid">
+        <div class="card"><div>إجمالي الاستلامات</div><div class="kpi" id="kpiRecv">0</div></div>
+        <div class="card"><div>مطابق للقائمة البيضاء</div><div class="kpi" id="kpiOk">0</div></div>
+        <div class="card"><div>حالات CAPA مفتوحة</div><div class="kpi" id="kpiCapa">0</div></div>
+        <div class="card"><div>متوسط التفتيش</div><div class="kpi" id="kpiScore">0%</div></div>
+      </div>
+    </section>
+
+    <section id="receiving" class="panel">
+      <div class="card">
+        <h3>تسجيل استلام مورد وفحص القائمة البيضاء (NFSA)</h3>
+        <div class="grid">
+          <div class="field">
+            <label>القسم المستلم</label>
+            <select id="recvDept">
+              <option>Main Kitchen & Receiving</option>
+              <option>Pastry & Bakery</option>
+              <option>Butchery & Cold Store</option>
+              <option>Beverage & Bar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>جهة المرجع / الاعتماد</label>
+            <select id="recvStandard">
+              <option>NFSA (Egypt)</option>
+              <option>ISO 22000</option>
+              <option>E-Crystal</option>
+              <option>PrevSafe</option>
+              <option>SFDA</option>
+              <option>Dubai Municipality</option>
+              <option>USDA</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>اسم المورد أو رقم البطاقة الضريبية</label>
+            <input id="supplierQuery" placeholder="مثال: النيل أو 100-445-812" oninput="verifySupplier()" />
+          </div>
+          <div class="field">
+            <label>تاريخ الصلاحية / شهادة الفحص</label>
+            <input type="date" id="certExpiry" />
+          </div>
+        </div>
+
+        <div id="nfsaAlert" class="alert"></div>
+
+        <div class="field" id="overrideBox" style="display:none;">
+          <label>سبب التجاوز / إجراء CAPA (مطلوب لـ Admin أو Quality Doctor)</label>
+          <input id="overrideReason" placeholder="مثال: اعتماد مؤقت لحين تحديث شهادة NFSA" />
+        </div>
+
+        <div class="field">
+          <label>إرفاق صورة إثبات (اختياري)</label>
+          <input type="file" id="recvPhoto" accept="image/*" />
+        </div>
+
+        <button id="completeRecvBtn" onclick="saveReceiving()">إتمام تسجيل الاستلام</button>
+      </div>
+    </section>
+
+    <section id="inspection" class="panel">
+      <div class="card">
+        <h3>نموذج تفتيش جديد</h3>
+        <div class="grid">
+          <div class="field">
+            <label>القسم</label>
+            <select id="inspDept">
+              <option>Housekeeping</option>
+              <option>Engineering</option>
+              <option>Aqua & Pools</option>
+              <option>Food Safety & Kitchen</option>
+              <option>Pest Control</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>جهة التفتيش الخارجية</label>
+            <select id="inspBody">
+              <option>EFSA</option>
+              <option>E-Crystal</option>
+              <option>PrevSafe</option>
+              <option>ISO 22000</option>
+              <option>SFDA</option>
+              <option>Dubai Municipality</option>
+              <option>USDA</option>
+              <option>Egyptian Standards</option>
+              <option>ServeSafe</option>
+              <option>NFSA</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>نسبة المطابقة (%)</label>
+            <input type="number" id="inspScore" min="0" max="100" value="92" />
+          </div>
+        </div>
+        <div class="field">
+          <label>ملاحظات / CAPA مطلوب</label>
+          <textarea id="inspNotes" rows="2"></textarea>
+        </div>
+        <button onclick="saveInspection()">حفظ التفتيش</button>
+      </div>
+    </section>
+
+    <section id="capa" class="panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">سجل الاستلامات والتفتيش و CAPA</h3>
+          <button class="secondary" onclick="exportCSV()">تصدير CSV / Excel</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>النوع</th><th>القسم / المورد</th><th>حالة NFSA / النتيجة</th><th>CAPA / ملاحظات</th></tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="whitelist" class="panel">
+      <div class="card">
+        <h3>تحديث لقطة القائمة البيضاء (CSV أو JSON)</h3>
+        <p style="color:var(--muted);margin-top:0;">أعمدة CSV المتوقعة: <code>nameEn,nameAr,taxCardNo,listCode,approvedActivity,status,issueDate</code></p>
+        <input type="file" id="wlFile" accept=".csv,.json" onchange="importWhitelist(event)" />
+        <div id="wlCount" style="margin-top:10px;font-weight:600;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "qa_suite_records_v1";
+    let whitelist = [];
+    let currentMatch = null;
+
+    const norm = (s = "") => s.toString().toLowerCase()
+      .replace(/[أإآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/[ً-ٟ]/g, "").trim();
+
+    async function loadWhitelist() {
+      try {
+        const res = await fetch("./data/nfsa-whitelist.json", { cache: "no-store" });
+        if (res.ok) whitelist = await res.json();
+      } catch (_) {}
+      const cached = localStorage.getItem("nfsa_wl_override");
+      if (cached) whitelist = JSON.parse(cached);
+      document.getElementById("wlCount").textContent = `عدد الموردين المحملين: ${whitelist.length}`;
+    }
+
+    function verifySupplier() {
+      const q = norm(document.getElementById("supplierQuery").value);
+      const alertEl = document.getElementById("nfsaAlert");
+      const overrideBox = document.getElementById("overrideBox");
+      const btn = document.getElementById("completeRecvBtn");
+      const role = document.getElementById("roleSelect").value;
+
+      if (!q) { alertEl.className = "alert"; currentMatch = null; overrideBox.style.display = "none"; btn.disabled = false; return; }
+
+      const hit = whitelist.find(x =>
+        norm(x.nameEn).includes(q) || norm(x.nameAr).includes(q) || norm(x.taxCardNo).includes(q)
+      );
+
+      if (hit && hit.status === "APPROVED") {
+        currentMatch = hit;
+        alertEl.className = "alert ok";
+        alertEl.textContent = `مستوفي (في القائمة البيضاء): ${hit.nameAr} — كود: ${hit.listCode} — النشاط: ${hit.approvedActivity}`;
+        overrideBox.style.display = "none";
+        btn.disabled = false;
+      } else if (hit && hit.status !== "APPROVED") {
+        currentMatch = hit;
+        alertEl.className = "alert bad";
+        alertEl.textContent = `غير مستوفي / موقوف (${hit.status}): ${hit.nameAr} — يتطلب CAPA أو تجاوز من Admin/Quality Doctor`;
+        overrideBox.style.display = "block";
+        btn.disabled = !["Admin", "Quality Doctor"].includes(role);
+      } else {
+        currentMatch = { nameAr: document.getElementById("supplierQuery").value, status: "NOT_FOUND" };
+        alertEl.className = "alert warn";
+        alertEl.textContent = "غير مدرج في اللقطة المحلية للقائمة البيضاء — راجع بوابة NFSA أو سجل سبب التجاوز";
+        overrideBox.style.display = "block";
+        btn.disabled = false;
+      }
+    }
+
+    function getRecords() { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    function setRecords(r) { localStorage.setItem(STORAGE_KEY, JSON.stringify(r)); renderAll(); }
+
+    function saveReceiving() {
+      const q = document.getElementById("supplierQuery").value.trim();
+      if (!q) return alert("اكتب اسم المورد أو رقم البطاقة الضريبية");
+      const status = currentMatch?.status || "NOT_FOUND";
+      const reason = document.getElementById("overrideReason").value.trim();
+      if (status !== "APPROVED" && !reason) return alert("يرجى إدخال سبب التجاوز أو إجراء CAPA");
+
+      const records = getRecords();
+      records.unshift({
+        type: "استلام",
+        title: `${document.getElementById("recvDept").value} — ${q}`,
+        status,
+        capa: status === "APPROVED" ? "مطابق" : `CAPA/Override: ${reason}`,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      setRecords(records);
+      alert("تم حفظ سجل الاستلام.");
+    }
+
+    function saveInspection() {
+      const score = Number(document.getElementById("inspScore").value || 0);
+      const records = getRecords();
+      records.unshift({
+        type: "تفتيش",
+        title: `${document.getElementById("inspDept").value} (${document.getElementById("inspBody").value})`,
+        status: `${score}%`,
+        capa: document.getElementById("inspNotes").value || (score < 85 ? "CAPA مطلوب" : "مستوفي"),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      setRecords(records);
+      alert("تم حفظ التفتيش.");
+    }
+
+    function importWhitelist(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (file.name.endsWith(".json")) {
+          whitelist = JSON.parse(reader.result);
+        } else {
+          const [header, ...lines] = reader.result.split(/\r?\n/).filter(Boolean);
+          const cols = header.split(",").map(c => c.trim());
+          whitelist = lines.map(line => {
+            const vals = line.split(",").map(v => v.trim());
+            return Object.fromEntries(cols.map((c, i) => [c, vals[i] || ""]));
+          });
+        }
+        localStorage.setItem("nfsa_wl_override", JSON.stringify(whitelist));
+        document.getElementById("wlCount").textContent = `عدد الموردين المحملين: ${whitelist.length}`;
+        alert("تم تحديث القائمة البيضاء محلياً.");
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const rows = [["Type", "Title", "Status", "CAPA", "Date"], ...getRecords().map(r => [r.type, r.title, r.status, r.capa, r.date])];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "qa-report.csv";
+      a.click();
+    }
+
+    function renderAll() {
+      const records = getRecords();
+      const recvs = records.filter(r => r.type === "استلام");
+      const oks = recvs.filter(r => r.status === "APPROVED").length;
+      const capas = records.filter(r => /CAPA|SUSPENDED|NOT_FOUND/i.test(r.capa + " " + r.status)).length;
+      const insps = records.filter(r => r.type === "تفتيش");
+      const avg = insps.length ? Math.round(insps.reduce((s, r) => s + (parseFloat(r.status) || 0), 0) / insps.length) : 0;
+
+      document.getElementById("kpiRecv").textContent = recvs.length;
+      document.getElementById("kpiOk").textContent = oks;
+      document.getElementById("kpiCapa").textContent = capas;
+      document.getElementById("kpiScore").textContent = `${avg}%`;
+
+      document.getElementById("logBody").innerHTML = records.map(r => {
+        const cls = r.status === "APPROVED" ? "ok" : (r.status === "SUSPENDED" ? "bad" : "warn");
+        return `<tr><td>${r.type}</td><td>${r.title}</td><td><span class="badge ${cls}">${r.status}</span></td><td>${r.capa}</td></tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("roleSelect").addEventListener("change", verifySupplier);
+    loadWhitelist().then(renderAll);
+  </script>
+</body>
+</html>

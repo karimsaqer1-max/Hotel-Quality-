@@ -1,0 +1,29 @@
+[
+  {
+    "nameEn": "Nile Dairy Industries",
+    "nameAr": "النيل لصناعات الألبان",
+    "taxCardNo": "100-445-812",
+    "listCode": "NFSA-WL-2026-014",
+    "approvedActivity": "Dairy & Pasteurized Milk",
+    "status": "APPROVED",
+    "issueDate": "2026-06-15"
+  },
+  {
+    "nameEn": "Red Sea Frozen Foods",
+    "nameAr": "البحر الأحمر للأغذية المجمدة",
+    "taxCardNo": "205-918-330",
+    "listCode": "NFSA-WL-2026-089",
+    "approvedActivity": "Frozen Poultry & Meat",
+    "status": "APPROVED",
+    "issueDate": "2026-08-01"
+  },
+  {
+    "nameEn": "Delta Spice Trading",
+    "nameAr": "الدلتا لتجارة التوابل",
+    "taxCardNo": "312-770-194",
+    "listCode": "NFSA-SUS-2026-003",
+    "approvedActivity": "Dry Goods & Spices",
+    "status": "SUSPENDED",
+    "issueDate": "2026-10-10"
+  }
+]
