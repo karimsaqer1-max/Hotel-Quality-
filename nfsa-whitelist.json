@@ -25,23 +25,5 @@
     "approvedActivity": "Dry Goods & Spices",
     "status": "SUSPENDED",
     "issueDate": "2026-10-10"
-  },
-  {
-    "nameEn": "Sinai Aqua & Beverages",
-    "nameAr": "سيناء للمياه والمشروبات",
-    "taxCardNo": "418-221-905",
-    "listCode": "NFSA-WL-2026-112",
-    "approvedActivity": "Bottled Water & Beverages",
-    "status": "APPROVED",
-    "issueDate": "2026-09-20"
-  },
-  {
-    "nameEn": "Alexandria Seafood Co.",
-    "nameAr": "الإسكندرية للمأكولات البحرية",
-    "taxCardNo": "509-634-118",
-    "listCode": "NFSA-WL-2026-205",
-    "approvedActivity": "Fresh & Frozen Seafood",
-    "status": "APPROVED",
-    "issueDate": "2026-11-05"
   }
 ]

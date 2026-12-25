@@ -1,27 +1,25 @@
 {
-  "name": "Hotel & Resort QA & Food Safety Suite",
+  "name": "Hotel & Resort QA Suite",
   "short_name": "QA Suite",
-  "description": "منظومة إدارة الجودة وسلامة الغذاء والتفتيش الفندقي المتكاملة",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#0b1220",
   "theme_color": "#0f766e",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
     {
-      "src": "./icons/icon-192.svg",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.svg",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
