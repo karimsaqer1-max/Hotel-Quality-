@@ -3,24 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hotel & Resort QA Suite Pro v3</title>
+  <title>Hotel & Resort QA & Food Safety Suite v3</title>
   <meta name="theme-color" content="#0f766e" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- SheetJS for real Excel (.xlsx) Export & Import -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <!-- Chart.js for interactive Dashboard charts -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
-      --sidebar: #0b1120;
-      --sidebar-border: rgba(148, 163, 184, 0.14);
       --ink: #0f172a;
       --muted: #64748b;
       --primary: #0f766e;
@@ -31,127 +27,81 @@
       --warn: #b45309; --warn-bg: #fef3c7;
       --bad: #b91c1c; --bad-bg: #fee2e2;
       --border: #e2e8f0;
-      --radius: 16px;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
-      --sidebar-w: 264px;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
-
-    body.dark {
-      --bg: #070b14;
-      --surface: #111827;
-      --surface-alt: #1a2333;
-      --ink: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #1f2937;
-      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-    }
-
     * { box-sizing: border-box; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; transition: background 0.2s, color 0.2s; }
+    body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* Sidebar Navigation */
-    aside.sidebar {
-      width: var(--sidebar-w);
-      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
-      color: #e2e8f0;
-      display: flex;
-      flex-direction: column;
-      position: fixed;
-      top: 0; right: 0; bottom: 0;
-      z-index: 60;
-      border-left: 1px solid var(--sidebar-border);
-      transition: transform 0.25s ease;
+    header.topbar {
+      background: linear-gradient(120deg, #0b1220 0%, #0f766e 100%);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex; flex-wrap: wrap; gap: 14px;
+      align-items: center; justify-content: space-between;
+      box-shadow: 0 6px 24px rgba(11, 18, 32, 0.22);
+      position: sticky; top: 0; z-index: 50;
     }
-    .side-brand {
-      padding: 20px 18px;
-      display: flex; align-items: center; gap: 12px;
-      border-bottom: 1px solid var(--sidebar-border);
-    }
+    .brand { display: flex; align-items: center; gap: 14px; }
     .logo-slot {
-      width: 48px; height: 48px; border-radius: 12px;
-      background: rgba(20, 184, 166, 0.14);
-      border: 1.5px solid rgba(94, 234, 212, 0.45);
+      width: 52px; height: 52px; border-radius: 12px;
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(94, 234, 212, 0.5);
       display: flex; align-items: center; justify-content: center;
       overflow: hidden; cursor: pointer; flex-shrink: 0;
     }
     .logo-slot img { width: 100%; height: 100%; object-fit: cover; }
-    .logo-placeholder { font-size: 0.68rem; color: #5eead4; text-align: center; line-height: 1.2; font-weight: 700; }
-    .side-brand h1 { margin: 0; font-size: 0.96rem; font-weight: 800; color: #fff; line-height: 1.3; }
-    .side-brand small { font-size: 0.72rem; color: #94a3b8; display: block; }
-
-    .side-nav { padding: 14px 12px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-    .nav-label { font-size: 0.7rem; color: #64748b; padding: 10px 12px 4px; font-weight: 700; letter-spacing: 0.3px; }
-    .nav-btn {
-      width: 100%; background: transparent; color: #cbd5e1;
-      border: none; border-radius: 12px; padding: 11px 14px;
-      font-size: 0.9rem; font-weight: 600; cursor: pointer;
-      display: flex; align-items: center; gap: 10px; text-align: right;
-      transition: all 0.18s ease;
-    }
-    .nav-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
-    .nav-btn.active {
-      background: linear-gradient(90deg, rgba(15,118,110,0.95), rgba(20,184,166,0.75));
-      color: #fff; font-weight: 700;
-      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.35);
-    }
-    .side-footer {
-      padding: 14px 16px; border-top: 1px solid var(--sidebar-border);
-      font-size: 0.74rem; color: #94a3b8;
-    }
-    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-left: 6px; }
-
-    /* Main Content Shell */
-    .app-shell {
-      flex: 1;
-      margin-right: var(--sidebar-w);
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      width: calc(100% - var(--sidebar-w));
-    }
-
-    header.topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 12px;
-      position: sticky; top: 0; z-index: 40;
-      box-shadow: 0 2px 10px rgba(15,23,42,0.03);
-    }
-    .top-left { display: flex; align-items: center; gap: 12px; }
-    .menu-toggle { display: none; background: var(--surface-alt); border: 1px solid var(--border); color: var(--ink); border-radius: 10px; padding: 6px 10px; font-size: 1.1rem; cursor: pointer; }
-    .page-title h2 { margin: 0; font-size: 1.12rem; font-weight: 800; }
-    .page-title small { color: var(--muted); font-size: 0.78rem; }
+    .logo-placeholder { font-size: 0.7rem; color: #ccfbf1; text-align: center; line-height: 1.2; padding: 2px; }
+    .brand-title h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .brand-title small { color: #ccfbf1; font-size: 0.76rem; display: block; opacity: 0.92; }
 
     .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .role-pill {
       display: flex; align-items: center; gap: 6px;
-      background: var(--surface-alt); border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.14); padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2);
     }
-    .role-pill select { border: none; background: transparent; color: var(--ink); font-weight: 700; padding: 2px 4px; width: auto; }
+    .role-pill select {
+      background: transparent; color: #fff; border: none; padding: 4px; font-weight: 700; outline: none;
+    }
+    .role-pill select option { color: #0f172a; background: #fff; }
 
-    button, .btn {
-      border: none; border-radius: 10px; padding: 8px 14px;
-      font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    button {
+      border: none; border-radius: 10px; padding: 9px 14px;
+      font-size: 0.88rem; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px;
-      transition: all 0.16s ease;
+      transition: all 0.18s ease;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-excel { background: #15803d; color: #fff; }
     .btn-excel:hover { background: #166534; }
-    .btn-light { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
-    .btn-light:hover { background: var(--border); }
+    .btn-glass { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-glass:hover { background: rgba(255,255,255,0.26); }
+    .btn-light { background: #e2e8f0; color: var(--ink); }
     .btn-danger { background: #fee2e2; color: #991b1b; }
 
-    main { padding: 22px 24px 48px; max-width: 1400px; width: 100%; margin: 0 auto; }
-    .panel { display: none; animation: fadeIn 0.2s ease; }
-    .panel.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    nav.tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex; gap: 8px; overflow-x: auto;
+      position: sticky; top: 80px; z-index: 40;
+    }
+    .tab-btn {
+      background: var(--surface-alt); color: var(--muted);
+      border: 1px solid var(--border); padding: 8px 16px; border-radius: 999px;
+      white-space: nowrap; font-size: 0.88rem;
+    }
+    .tab-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+      box-shadow: 0 3px 12px rgba(15, 118, 110, 0.28);
+    }
 
-    /* Cards & Grids */
+    main { max-width: 1280px; width: 100%; margin: 20px auto; padding: 0 18px 50px; flex: 1; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 20px; margin-bottom: 18px;
@@ -159,502 +109,354 @@
     }
     .card-header {
       display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
-      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      flex-wrap: wrap; gap: 10px; margin-bottom: 16px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
-    .card-header h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+    .card-header h2, .card-header h3 { margin: 0; font-size: 1.06rem; font-weight: 800; }
 
-    .grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
-    .grid-asym { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 
-    /* Executive KPI Cards */
     .kpi-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
-      position: relative; overflow: hidden;
+      border-right: 4px solid var(--primary);
     }
-    .kpi-card::after {
-      content: ""; position: absolute; top: 0; right: 0; width: 4px; height: 100%;
-      background: var(--primary);
-    }
-    .kpi-card.ok::after { background: #16a34a; }
-    .kpi-card.warn::after { background: #d97706; }
-    .kpi-card.bad::after { background: #dc2626; }
-    .kpi-card.info::after { background: #0284c7; }
-    .kpi-top { display: flex; justify-content: space-between; align-items: center; }
-    .kpi-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: var(--surface-alt); display: flex; align-items: center; justify-content: center;
-      font-size: 1rem;
-    }
-    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
-    .kpi-value { font-size: 1.75rem; font-weight: 800; color: var(--ink); margin: 6px 0 2px; }
-    .kpi-sub { font-size: 0.75rem; color: var(--muted); }
+    .kpi-card.ok { border-right-color: var(--ok); }
+    .kpi-card.warn { border-right-color: var(--warn); }
+    .kpi-card.bad { border-right-color: var(--bad); }
+    .kpi-label { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.9rem; font-weight: 800; color: var(--ink); margin-top: 4px; }
 
-    /* Progress Bars */
-    .prog-row { margin-bottom: 12px; }
-    .prog-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; }
-    .prog-track { width: 100%; height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-    .prog-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
-
-    /* Forms */
     .field { margin-bottom: 12px; }
-    label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    label { display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
     input, select, textarea {
-      width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
-      padding: 9px 12px; font-size: 0.9rem; background: var(--surface); color: var(--ink);
+      width: 100%; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      padding: 9px 12px; font-size: 0.92rem; background: #fff; color: var(--ink);
     }
     input:focus, select:focus, textarea:focus {
       outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
 
     .alert { padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-weight: 700; display: none; font-size: 0.9rem; }
-    .alert.ok { display: block; background: var(--ok-bg); color: var(--ok); }
-    .alert.warn { display: block; background: var(--warn-bg); color: var(--warn); }
-    .alert.bad { display: block; background: var(--bad-bg); color: var(--bad); }
+    .alert.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac; }
+    .alert.warn { display: block; background: var(--warn-bg); color: var(--warn); border: 1px solid #fcd34d; }
+    .alert.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid #fca5a5; }
 
-    .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; display: inline-block; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; display: inline-block; }
     .badge.ok { background: var(--ok-bg); color: var(--ok); }
     .badge.warn { background: var(--warn-bg); color: var(--warn); }
     .badge.bad { background: var(--bad-bg); color: var(--bad); }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px 9px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-    th { background: var(--surface-alt); color: var(--muted); font-weight: 800; font-size: 0.8rem; }
-    tbody tr:hover { background: var(--surface-alt); }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th { background: var(--surface-alt); color: #334155; font-weight: 800; }
 
+    .checklist-group-title {
+      background: #e2e8f0; color: #0f172a; padding: 6px 12px; border-radius: 8px;
+      font-weight: 800; font-size: 0.88rem; margin: 14px 0 8px;
+    }
     .checklist-item {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
       margin-bottom: 8px; background: var(--surface-alt); gap: 10px; flex-wrap: wrap;
     }
-    .checklist-item span { font-weight: 600; font-size: 0.9rem; }
-    .checklist-item select { width: auto; min-width: 130px; padding: 6px 10px; }
-
-    .standards-grid { display: flex; flex-wrap: wrap; gap: 7px; }
-    .std-chip {
-      font-size: 0.76rem; font-weight: 700; padding: 5px 10px;
-      border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--ink);
-    }
+    .checklist-item .q-text { flex: 1; min-width: 220px; font-weight: 600; font-size: 0.9rem; }
+    .checklist-item .q-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .checklist-item select { width: auto; min-width: 135px; padding: 6px 10px; }
+    .checklist-item input.q-note { width: 180px; padding: 6px 10px; font-size: 0.84rem; }
 
     .logo-preview-box {
-      width: 112px; height: 112px; border-radius: 16px; border: 2px dashed var(--muted);
+      width: 110px; height: 110px; border-radius: 16px; border: 2px dashed #94a3b8;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
       background: var(--surface-alt); margin-bottom: 10px;
     }
     .logo-preview-box img { width: 100%; height: 100%; object-fit: cover; }
 
-    .chart-box { position: relative; height: 245px; width: 100%; }
-
     .toast {
       position: fixed; bottom: 20px; left: 20px; background: #0f172a; color: #fff;
-      padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3); opacity: 0; transform: translateY(12px);
-      transition: all 0.22s; pointer-events: none; z-index: 120;
+      padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 0.9rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25); opacity: 0; transform: translateY(12px);
+      transition: all 0.25s; pointer-events: none; z-index: 100;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 980px) {
-      .grid-asym { grid-template-columns: 1fr; }
-      aside.sidebar { transform: translateX(100%); }
-      aside.sidebar.open { transform: translateX(0); }
-      .app-shell { margin-right: 0; width: 100%; }
-      .menu-toggle { display: inline-flex; }
-    }
     @media print {
-      aside.sidebar, header.topbar .topbar-actions, .menu-toggle, .no-print, .toast { display: none !important; }
-      .app-shell { margin-right: 0; width: 100%; }
-      body { background: #fff; color: #000; }
+      nav.tabs, .no-print, .topbar-actions, .toast { display: none !important; }
+      header.topbar { position: static; background: #0f766e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; }
       .card, .kpi-card { box-shadow: none; break-inside: avoid; }
     }
   </style>
 </head>
 <body>
-  <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar">
-    <div class="side-brand">
-      <div class="logo-slot" title="اضغط لتغيير الشعار" onclick="switchTab('settings')">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-slot" title="اضغط لتغيير شعار البرنامج" onclick="switchTab('settings')">
         <img id="headerLogo" alt="Logo" style="display:none;" />
         <div id="headerLogoPlaceholder" class="logo-placeholder">أضف<br/>اللوجو</div>
       </div>
-      <div>
-        <h1 id="appTitleDisplay">QA Suite Pro</h1>
-        <small>الجودة وسلامة الغذاء</small>
+      <div class="brand-title">
+        <h1 id="appTitleDisplay">منظومة إدارة الجودة وسلامة الغذاء — الفنادق والمنتجعات</h1>
+        <small>NFSA • ISO 22000 • E-CRISTAL • Preverisk • FTO/ABTA • Highfield • FDA • USDA • SFDA • EOS • Travelife</small>
       </div>
     </div>
-
-    <div class="side-nav">
-      <div class="nav-label">الرئيسية والتحليلات</div>
-      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 لوحة التحكم الشاملة</button>
-
-      <div class="nav-label">العمليات والتفتيش</div>
-      <button class="nav-btn" data-tab="receiving" onclick="switchTab('receiving')">📦 استلام الموردين (NFSA)</button>
-      <button class="nav-btn" data-tab="inspection" onclick="switchTab('inspection')">✅ فحص وتفتيش الأقسام</button>
-      <button class="nav-btn" data-tab="capa" onclick="switchTab('capa')">📋 سجل CAPA والتقارير</button>
-
-      <div class="nav-label">البيانات والهوية</div>
-      <button class="nav-btn" data-tab="whitelist" onclick="switchTab('whitelist')">🛡 القائمة البيضاء (NFSA)</button>
-      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ الشعار والإعدادات</button>
-    </div>
-
-    <div class="side-footer">
-      <div><span class="status-dot"></span>جاهز للعمل أوفلاين (PWA)</div>
-      <div style="margin-top:4px;opacity:0.7;">الإصدار التنفيذي v3.0</div>
-    </div>
-  </aside>
-
-  <!-- App Shell -->
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="top-left">
-        <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-        <div class="page-title">
-          <h2 id="pageHeading">لوحة التحكم التنفيذية</h2>
-          <small id="pageSub">نظرة شاملة على الامتثال، الموردين، الأقسام، وحالات CAPA</small>
-        </div>
+    <div class="topbar-actions">
+      <div class="role-pill">
+        <span style="font-size:0.8rem;color:#ccfbf1;">الدور:</span>
+        <select id="roleSelect" onchange="verifySupplier()">
+          <option value="Quality Doctor">Quality Doctor</option>
+          <option value="Admin">Admin</option>
+          <option value="Inspector">Inspector</option>
+        </select>
       </div>
-      <div class="topbar-actions">
-        <div class="role-pill">
-          <span style="font-size:0.78rem;color:var(--muted);">الدور:</span>
-          <select id="roleSelect" onchange="verifySupplier()">
-            <option value="Quality Doctor">Quality Doctor</option>
-            <option value="Admin">Admin</option>
-            <option value="Inspector">Inspector</option>
-          </select>
-        </div>
-        <button class="btn-light" onclick="toggleTheme()" title="تبديل الوضع الليلي/النهاري">🌓 المظهر</button>
-        <button class="btn-excel" onclick="exportExcelWorkbook()">⬇ Excel (.xlsx)</button>
-        <button class="btn-light" onclick="window.print()">🖨 طباعة / PDF</button>
+      <button class="btn-excel" onclick="exportExcelWorkbook()">⬇ تحميل Excel (.xlsx)</button>
+      <button class="btn-glass" onclick="window.print()">🖨 طباعة / PDF</button>
+    </div>
+  </header>
+
+  <nav class="tabs no-print" role="tablist">
+    <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 لوحة التحكم</button>
+    <button class="tab-btn" data-tab="receiving" onclick="switchTab('receiving')">📦 استلام الموردين (NFSA)</button>
+    <button class="tab-btn" data-tab="inspection" onclick="switchTab('inspection')">✅ فحص وتفتيش شامل</button>
+    <button class="tab-btn" data-tab="capa" onclick="switchTab('capa')">📋 سجل CAPA والتقارير</button>
+    <button class="tab-btn" data-tab="whitelist" onclick="switchTab('whitelist')">🛡 القائمة البيضاء (NFSA)</button>
+    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ الشعار والإعدادات</button>
+  </nav>
+
+  <main>
+    <!-- Dashboard -->
+    <section id="dashboard" class="panel active">
+      <div class="grid-4">
+        <div class="kpi-card"><div class="kpi-label">إجمالي عمليات الاستلام</div><div class="kpi-value" id="kpiRecv">0</div></div>
+        <div class="kpi-card ok"><div class="kpi-label">مطابق للقائمة البيضاء</div><div class="kpi-value" id="kpiOk">0</div></div>
+        <div class="kpi-card bad"><div class="kpi-label">حالات CAPA مفتوحة</div><div class="kpi-value" id="kpiCapa">0</div></div>
+        <div class="kpi-card warn"><div class="kpi-label">متوسط نسبة التفتيش</div><div class="kpi-value" id="kpiScore">0%</div></div>
       </div>
-    </header>
-
-    <main>
-      <!-- DASHBOARD (UPGRADED & COMPREHENSIVE) -->
-      <section id="dashboard" class="panel active">
-        <!-- 6 Executive KPIs -->
-        <div class="grid-6">
-          <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-label">إجمالي عمليات الاستلام</span><span class="kpi-icon">📦</span></div>
-            <div class="kpi-value" id="kpiRecv">0</div>
-            <div class="kpi-sub">فحص موردين مسجل</div>
-          </div>
-          <div class="kpi-card ok">
-            <div class="kpi-top"><span class="kpi-label">موردين معتمدين (NFSA)</span><span class="kpi-icon">✅</span></div>
-            <div class="kpi-value" id="kpiOk">0</div>
-            <div class="kpi-sub" id="kpiOkRate">نسبة المطابقة: 0%</div>
-          </div>
-          <div class="kpi-card bad">
-            <div class="kpi-top"><span class="kpi-label">حالات CAPA مفتوحة</span><span class="kpi-icon">⚠️</span></div>
-            <div class="kpi-value" id="kpiCapa">0</div>
-            <div class="kpi-sub">تتطلب متابعة/إغلاق</div>
-          </div>
-          <div class="kpi-card warn">
-            <div class="kpi-top"><span class="kpi-label">متوسط نسبة التفتيش</span><span class="kpi-icon">🎯</span></div>
-            <div class="kpi-value" id="kpiScore">0%</div>
-            <div class="kpi-sub" id="kpiInspCount">0 جولة تفتيش</div>
-          </div>
-          <div class="kpi-card info">
-            <div class="kpi-top"><span class="kpi-label">القائمة البيضاء المحلية</span><span class="kpi-icon">🛡</span></div>
-            <div class="kpi-value" id="kpiWlTotal">0</div>
-            <div class="kpi-sub" id="kpiWlApproved">0 معتمد</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-label">معدل الامتثال العام</span><span class="kpi-icon">🏆</span></div>
-            <div class="kpi-value" id="kpiOverall">0%</div>
-            <div class="kpi-sub">مؤشر الجودة الكلي</div>
-          </div>
-        </div>
-
-        <!-- Charts Row -->
-        <div class="grid-asym">
-          <div class="card">
-            <div class="card-header">
-              <h3>أداء التفتيش حسب القسم (%)</h3>
-              <button class="btn-light" onclick="switchTab('inspection')">+ تفتيش جديد</button>
-            </div>
-            <div class="chart-box">
-              <canvas id="deptChart"></canvas>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <h3>توزيع حالات الامتثال والاستلام</h3>
-            </div>
-            <div class="chart-box">
-              <canvas id="statusChart"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <!-- Department Compliance Progress + Active Standards + Quick Actions -->
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <h3>مؤشر مطابقة الأقسام والتفاصيل الحية</h3>
-            </div>
-            <div id="deptProgressContainer"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3>المعايير والجهات الرقابية المفعّلة</h3>
-            </div>
-            <div class="standards-grid" style="margin-bottom:16px;">
-              <span class="std-chip">NFSA (مصر)</span>
-              <span class="std-chip">ISO 22000</span>
-              <span class="std-chip">E-CRISTAL</span>
-              <span class="std-chip">Preverisk / PrevSafe</span>
-              <span class="std-chip">FTO / ABTA</span>
-              <span class="std-chip">Highfield</span>
-              <span class="std-chip">SFDA (السعودية)</span>
-              <span class="std-chip">FDA / USDA</span>
-              <span class="std-chip">EOS (المواصفات المصرية)</span>
-              <span class="std-chip">Green Star / Travelife</span>
-              <span class="std-chip">Food / Pool / Aqua / Room</span>
-              <span class="std-chip">Fire / POSI / Legionella</span>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <button class="btn-primary" onclick="switchTab('receiving')">+ استلام مورد (NFSA)</button>
-              <button class="btn-primary" style="background:var(--accent);" onclick="switchTab('inspection')">+ بدء جولة تفتيش</button>
-              <button class="btn-excel" onclick="exportExcelWorkbook()">⬇ تحميل Excel شامل</button>
-              <button class="btn-light" onclick="switchTab('settings')">🖼 رفع شعار الفندق</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Recent Records + Open CAPA Alert Table -->
-        <div class="grid-asym">
-          <div class="card">
-            <div class="card-header">
-              <h3>أحدث العمليات والتفتيشات المسجلة</h3>
-              <button class="btn-light" onclick="switchTab('capa')">عرض السجل الكامل</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>التاريخ</th><th>النوع</th><th>القسم / المورد</th><th>المرجع</th><th>الحالة</th></tr></thead>
-                <tbody id="dashRecentBody"></tbody>
-              </table>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <h3>تنبيهات CAPA وحالات المتابعة</h3>
-              <span class="badge bad" id="dashCapaBadge">0 حالة</span>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>التاريخ</th><th>الجهة / المورد</th><th>المطلوب</th></tr></thead>
-                <tbody id="dashCapaBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- RECEIVING -->
-      <section id="receiving" class="panel">
+      <div class="grid-2">
         <div class="card">
           <div class="card-header">
-            <h3>تسجيل استلام مورد وفحص القائمة البيضاء (NFSA)</h3>
-            <span class="badge ok">مطابقة لحظية</span>
-          </div>
-          <div class="grid-3">
-            <div class="field">
-              <label>القسم المستلم</label>
-              <select id="recvDept">
-                <option>Main Kitchen & Receiving</option>
-                <option>Pastry & Bakery</option>
-                <option>Butchery & Cold Store</option>
-                <option>Garde Manger / Sushi</option>
-                <option>Beverage & Bar</option>
-                <option>Dry Store</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>المرجع / المعيار الرقابي</label>
-              <select id="recvStandard">
-                <option>NFSA — الهيئة القومية المصرية لسلامة الغذاء</option>
-                <option>ISO 22000</option>
-                <option>E-CRISTAL</option>
-                <option>Preverisk / PrevSafe</option>
-                <option>SFDA — هيئة سلامة الغذاء السعودية</option>
-                <option>FDA / USDA</option>
-                <option>EOS — المواصفات القياسية المصرية</option>
-                <option>FTO / ABTA</option>
-                <option>Highfield</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>اسم المورد أو رقم البطاقة الضريبية</label>
-              <input id="supplierQuery" placeholder="ابحث مثال: النيل أو 100-445-812 أو الدلتا" oninput="verifySupplier()" />
-            </div>
-            <div class="field">
-              <label>درجة حرارة الاستلام (°C)</label>
-              <input type="number" step="0.1" id="recvTemp" placeholder="مثال: 4.0 أو -18.0" />
-            </div>
-            <div class="field">
-              <label>تاريخ الصلاحية / شهادة الفحص</label>
-              <input type="date" id="certExpiry" />
-            </div>
-            <div class="field">
-              <label>إرفاق صورة إثبات (اختياري)</label>
-              <input type="file" id="recvPhoto" accept="image/*" />
-            </div>
-          </div>
-
-          <div id="nfsaAlert" class="alert"></div>
-
-          <div class="field" id="overrideBox" style="display:none;">
-            <label>سبب التجاوز / إجراء CAPA (مطلوب لحالات التوقيف أو عدم الإدراج)</label>
-            <input id="overrideReason" placeholder="مثال: اعتماد مؤقت لحين استلام الشهادة المحدثة" />
-          </div>
-
-          <button id="completeRecvBtn" class="btn-primary" onclick="saveReceiving()">💾 حفظ عملية الاستلام</button>
-        </div>
-      </section>
-
-      <!-- INSPECTION -->
-      <section id="inspection" class="panel">
-        <div class="card">
-          <div class="card-header">
-            <h3>نموذج فحص وتفتيش فندقي شامل</h3>
-            <span class="badge ok" id="liveScoreBadge">النتيجة المحسوبة: 100%</span>
-          </div>
-          <div class="grid-3">
-            <div class="field">
-              <label>نوع الفحص / القسم</label>
-              <select id="inspDept" onchange="loadChecklist()">
-                <option value="Food Safety & Quality">Food Check & Quality (سلامة الغذاء والمطابخ)</option>
-                <option value="Pool Check">Pool Check Safety & Quality (حمامات السباحة)</option>
-                <option value="Room Check">Room Check Safety & Quality (الغرف والهاوس كيبنج)</option>
-                <option value="Aqua Check">Aqua Check Safety & Quality (الأكوا بارك)</option>
-                <option value="Fire Check">Fire Check (الحريق والسلامة)</option>
-                <option value="POSI Check">POSI Check (مكافحة العدوى)</option>
-                <option value="Legionella Check">Legionella Check (الليجيونيلا)</option>
-                <option value="Irrigation Check">Irrigation Check (الري)</option>
-                <option value="Pest Control Check">Pest Control Check (مكافحة الآفات)</option>
-                <option value="Sustainability">Sustainability / Green Star / Travelife</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>جهة التفتيش / المرجع</label>
-              <select id="inspBody">
-                <option>NFSA — الهيئة القومية لسلامة الغذاء</option>
-                <option>E-CRISTAL</option>
-                <option>Preverisk / PrevSafe</option>
-                <option>ISO 22000</option>
-                <option>FTO / ABTA</option>
-                <option>Highfield</option>
-                <option>FDA / USDA</option>
-                <option>SFDA</option>
-                <option>EOS — المواصفات القياسية المصرية</option>
-                <option>Travelife / Green Star</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>الموقع / المنطقة</label>
-              <input id="inspLocation" placeholder="مثال: المطعم الرئيسي / حمام سباحة 1" />
-            </div>
-          </div>
-
-          <h4 style="margin:12px 0 8px;">بنود التفتيش السريعة (يحسب النسبة تلقائياً)</h4>
-          <div id="checklistContainer"></div>
-
-          <div class="field" style="margin-top:12px;">
-            <label>ملاحظات / خطة العمل التصحيحية (CAPA)</label>
-            <textarea id="inspNotes" rows="2" placeholder="اكتب الملاحظات أو الإجراء المطلوب وتاريخ الإغلاق المستهدف..."></textarea>
-          </div>
-
-          <button class="btn-primary" onclick="saveInspection()">💾 حفظ نتيجة التفتيش</button>
-        </div>
-      </section>
-
-      <!-- CAPA & LOGS -->
-      <section id="capa" class="panel">
-        <div class="card">
-          <div class="card-header">
-            <h3>سجل الاستلامات والتفتيش وحالات CAPA</h3>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input id="logSearch" placeholder="بحث في السجل..." oninput="renderAll()" style="width:200px;padding:7px 10px;" />
-              <button class="btn-excel" onclick="exportExcelWorkbook()">⬇ Excel (.xlsx)</button>
-              <button class="btn-light" onclick="exportCSV()">⬇ CSV</button>
-              <button class="btn-danger no-print" onclick="clearAllRecords()">مسح</button>
-            </div>
+            <h3>أحدث السجلات والعمليات</h3>
+            <button class="btn-light" onclick="switchTab('capa')">عرض الكل</button>
           </div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr><th>التاريخ</th><th>النوع</th><th>القسم / المورد</th><th>المرجع</th><th>الحالة / النتيجة</th><th>CAPA / ملاحظات</th><th>المستخدم</th></tr>
-              </thead>
-              <tbody id="logBody"></tbody>
+              <thead><tr><th>التاريخ</th><th>النوع</th><th>القسم / المورد</th><th>الحالة</th></tr></thead>
+              <tbody id="dashRecentBody"></tbody>
             </table>
           </div>
         </div>
-      </section>
-
-      <!-- WHITELIST -->
-      <section id="whitelist" class="panel">
         <div class="card">
-          <div class="card-header">
-            <h3>إدارة القائمة البيضاء لهيئة سلامة الغذاء (NFSA)</h3>
-            <span class="badge ok" id="wlCountBadge">0 مورد</span>
-          </div>
-          <div class="grid-2">
-            <div>
-              <p style="color:var(--muted);margin-top:0;font-size:0.88rem;">
-                ارفع ملف <strong>Excel (.xlsx)</strong> أو <strong>CSV</strong> أو <strong>JSON</strong> لتحديث القائمة البيضاء فوراً داخل المتصفح.
-                الأعمدة المتوقعة: <code>nameEn, nameAr, taxCardNo, listCode, approvedActivity, status, issueDate</code>
-              </p>
-              <input type="file" id="wlFile" accept=".xlsx,.xls,.csv,.json" onchange="importWhitelist(event)" />
-            </div>
-            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
-              <button class="btn-excel" onclick="downloadWhitelistTemplate()">⬇ تحميل قالب Excel للقائمة البيضاء</button>
-            </div>
-          </div>
-          <div class="table-wrap" style="margin-top:16px;">
-            <table>
-              <thead>
-                <tr><th>الاسم بالعربية</th><th>الاسم بالإنجليزية</th><th>البطاقة الضريبية</th><th>كود القائمة</th><th>النشاط</th><th>الحالة</th></tr>
-              </thead>
-              <tbody id="wlTableBody"></tbody>
-            </table>
+          <div class="card-header"><h3>اختصارات سريعة</h3></div>
+          <div style="display:grid;gap:10px;">
+            <button class="btn-primary" onclick="switchTab('receiving')">+ تسجيل استلام مورد وفحص NFSA</button>
+            <button class="btn-primary" style="background:#0284c7;" onclick="switchTab('inspection')">+ بدء جولة تفتيش شاملة (جميع الأقسام)</button>
+            <button class="btn-excel" onclick="exportExcelWorkbook()">⬇ تصدير تقرير Excel احترافي متعدد الأوراق (.xlsx)</button>
+            <button class="btn-light" onclick="switchTab('settings')">🖼 رفع شعار الفندق / البرنامج (Logo)</button>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- SETTINGS & LOGO -->
-      <section id="settings" class="panel">
-        <div class="card">
-          <div class="card-header">
-            <h3>تخصيص شعار البرنامج (Logo) والهوية</h3>
+    <!-- Receiving -->
+    <section id="receiving" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>تسجيل استلام مورد وفحص القائمة البيضاء (NFSA)</h2>
+          <span class="badge ok">تحديث تلقائي للحالة</span>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label>القسم المستلم</label>
+            <select id="recvDept">
+              <option>Main Kitchen & Receiving</option>
+              <option>Pastry & Bakery</option>
+              <option>Butchery & Cold Store</option>
+              <option>Garde Manger / Sushi</option>
+              <option>Beverage & Bar</option>
+              <option>Dry Store</option>
+            </select>
           </div>
-          <div class="grid-2">
-            <div>
-              <label>معاينة الشعار الحالي</label>
-              <div class="logo-preview-box">
-                <img id="settingsLogoPreview" alt="Logo Preview" style="display:none;" />
-                <span id="settingsLogoText" style="color:var(--muted);font-size:0.8rem;">بدون شعار</span>
-              </div>
-              <input type="file" id="logoFileInput" accept="image/*" onchange="uploadLogo(event)" />
-              <div style="margin-top:10px;display:flex;gap:8px;">
-                <button class="btn-danger" onclick="removeLogo()">إزالة الشعار</button>
-              </div>
-            </div>
-            <div>
-              <div class="field">
-                <label>اسم الفندق / المنتجع أو عنوان البرنامج</label>
-                <input id="customAppTitle" placeholder="مثال: منتجع البحر الأحمر — إدارة الجودة" />
-              </div>
-              <button class="btn-primary" onclick="saveBrandSettings()">💾 حفظ الاسم والشعار</button>
-            </div>
+          <div class="field">
+            <label>المرجع / المعيار الرقابي</label>
+            <select id="recvStandard">
+              <option>NFSA — الهيئة القومية المصرية لسلامة الغذاء</option>
+              <option>ISO 22000</option>
+              <option>E-CRISTAL</option>
+              <option>Preverisk / PrevSafe</option>
+              <option>SFDA — هيئة سلامة الغذاء السعودية</option>
+              <option>FDA / USDA</option>
+              <option>EOS — المواصفات القياسية المصرية</option>
+              <option>FTO / ABTA</option>
+              <option>Highfield</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>اسم المورد أو رقم البطاقة الضريبية</label>
+            <input id="supplierQuery" placeholder="ابحث مثال: النيل أو 100-445-812 أو الدلتا" oninput="verifySupplier()" />
+          </div>
+          <div class="field">
+            <label>درجة حرارة الاستلام (°C)</label>
+            <input type="number" step="0.1" id="recvTemp" placeholder="مثال: 4.0 أو -18.0" />
+          </div>
+          <div class="field">
+            <label>تاريخ الصلاحية / شهادة الفحص</label>
+            <input type="date" id="certExpiry" />
+          </div>
+          <div class="field">
+            <label>إرفاق صورة إثبات (اختياري)</label>
+            <input type="file" id="recvPhoto" accept="image/*" />
           </div>
         </div>
-      </section>
-    </main>
-  </div>
+        <div id="nfsaAlert" class="alert"></div>
+        <div class="field" id="overrideBox" style="display:none;">
+          <label>سبب التجاوز / إجراء CAPA (مطلوب لحالات التوقيف أو عدم الإدراج)</label>
+          <input id="overrideReason" placeholder="مثال: اعتماد مؤقت لحين استلام الشهادة المحدثة" />
+        </div>
+        <button id="completeRecvBtn" class="btn-primary" onclick="saveReceiving()">💾 حفظ عملية الاستلام</button>
+      </div>
+    </section>
+
+    <!-- Inspection -->
+    <section id="inspection" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>نموذج فحص وتفتيش فندقي شامل (بنود تفصيلية لكل قسم)</h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="badge ok" id="questionCountBadge">0 بند</span>
+            <span class="badge warn" id="liveScoreBadge">النتيجة المحسوبة: 100%</span>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label>اختر القسم / نوع الفحص</label>
+            <select id="inspDept" onchange="loadChecklist()">
+              <option value="Food Check & Quality">Food Check & Quality (سلامة الغذاء والمطابخ)</option>
+              <option value="Pool Check">Pool Check Safety & Quality (حمامات السباحة)</option>
+              <option value="Room Check">Room Check Safety & Quality (الغرف والهاوس كيبنج)</option>
+              <option value="Aqua Check">Aqua Check Safety & Quality (الأكوا بارك)</option>
+              <option value="Safety & Fire Check">Safety & Fire Check (السلامة ومكافحة الحريق)</option>
+              <option value="POSI Check">POSI Check (الوقاية ومكافحة العدوى)</option>
+              <option value="Legionella Check">Legionella Check (الليجيونيلا وأنظمة المياه)</option>
+              <option value="Irrigation Check">Irrigation Check (الري ومعالجة المياه)</option>
+              <option value="Pest Control Check">Pest Control Check (مكافحة الآفات)</option>
+              <option value="Quality Check">Quality Check (الجودة العامة وخدمة النزلاء)</option>
+              <option value="Sustainability">Sustainability / Green Star / Travelife (الاستدامة)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>جهة التفتيش / المرجع</label>
+            <select id="inspBody">
+              <option>NFSA — الهيئة القومية لسلامة الغذاء</option>
+              <option>ISO 22000</option>
+              <option>E-CRISTAL</option>
+              <option>Preverisk / PrevSafe</option>
+              <option>FTO / ABTA</option>
+              <option>Highfield</option>
+              <option>FDA / USDA</option>
+              <option>SFDA — هيئة سلامة الغذاء السعودية</option>
+              <option>EOS — المواصفات القياسية المصرية</option>
+              <option>Travelife / Green Star</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>الموقع / المنطقة / رقم الغرفة أو المسبح</label>
+            <input id="inspLocation" placeholder="مثال: المطبخ الرئيسي / مسبح الأكوا / غرفة 204" />
+          </div>
+        </div>
+
+        <div id="checklistContainer"></div>
+
+        <div class="field" style="margin-top:14px;">
+          <label>ملخص التفتيش وخطة العمل التصحيحية العامة (CAPA)</label>
+          <textarea id="inspNotes" rows="3" placeholder="اكتب ملخص الملاحظات أو المسؤول عن التنفيذ وتاريخ الإغلاق المستهدف..."></textarea>
+        </div>
+
+        <button class="btn-primary" onclick="saveInspection()">💾 حفظ نتيجة التفتيش وحساب النسبة</button>
+      </div>
+    </section>
+
+    <!-- CAPA & Logs -->
+    <section id="capa" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>سجل الاستلامات والتفتيش وحالات CAPA</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-excel" onclick="exportExcelWorkbook()">⬇ تحميل Excel (.xlsx)</button>
+            <button class="btn-light" onclick="exportCSV()">⬇ تحميل CSV</button>
+            <button class="btn-danger no-print" onclick="clearAllRecords()">مسح السجلات</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>التاريخ</th><th>النوع</th><th>القسم / المورد</th><th>المرجع</th><th>الحالة / النتيجة</th><th>CAPA / ملاحظات</th><th>المستخدم</th></tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Whitelist -->
+    <section id="whitelist" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>إدارة القائمة البيضاء لهيئة سلامة الغذاء (NFSA)</h2>
+          <span class="badge ok" id="wlCountBadge">0 مورد</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <p style="color:var(--muted);margin-top:0;font-size:0.88rem;">
+              ارفع ملف <strong>Excel (.xlsx)</strong> أو <strong>CSV</strong> أو <strong>JSON</strong> لتحديث القائمة البيضاء فوراً.
+              الأعمدة المتوقعة: <code>nameEn, nameAr, taxCardNo, listCode, approvedActivity, status, issueDate</code>
+            </p>
+            <input type="file" id="wlFile" accept=".xlsx,.xls,.csv,.json" onchange="importWhitelist(event)" />
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+            <button class="btn-excel" onclick="downloadWhitelistTemplate()">⬇ تحميل قالب Excel للقائمة البيضاء</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top:16px;">
+          <table>
+            <thead>
+              <tr><th>الاسم بالعربية</th><th>الاسم بالإنجليزية</th><th>البطاقة الضريبية</th><th>كود القائمة</th><th>النشاط</th><th>الحالة</th></tr>
+            </thead>
+            <tbody id="wlTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings & Logo -->
+    <section id="settings" class="panel">
+      <div class="card">
+        <div class="card-header"><h2>تخصيص شعار البرنامج (Logo) والهوية</h2></div>
+        <div class="grid-2">
+          <div>
+            <label>معاينة الشعار الحالي</label>
+            <div class="logo-preview-box">
+              <img id="settingsLogoPreview" alt="Logo Preview" style="display:none;" />
+              <span id="settingsLogoText" style="color:var(--muted);font-size:0.8rem;">بدون شعار</span>
+            </div>
+            <input type="file" id="logoFileInput" accept="image/*" onchange="uploadLogo(event)" />
+            <div style="margin-top:10px;display:flex;gap:8px;">
+              <button class="btn-danger" onclick="removeLogo()">إزالة الشعار</button>
+            </div>
+          </div>
+          <div>
+            <div class="field">
+              <label>اسم الفندق / المنتجع أو عنوان البرنامج</label>
+              <input id="customAppTitle" placeholder="مثال: منظومة الجودة — منتجع البحر الأحمر" />
+            </div>
+            <button class="btn-primary" onclick="saveBrandSettings()">💾 حفظ الاسم والشعار</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <div id="toast" class="toast"></div>
 
@@ -663,66 +465,155 @@
     const WL_KEY = "nfsa_wl_override_v3";
     const LOGO_KEY = "qa_suite_logo_v3";
     const TITLE_KEY = "qa_suite_title_v3";
-    const THEME_KEY = "qa_suite_theme_v3";
 
     let whitelist = [];
     let currentMatch = null;
     let currentScore = 100;
-    let deptChartInst = null;
-    let statusChartInst = null;
 
-    const PAGE_META = {
-      dashboard: ["لوحة التحكم التنفيذية", "نظرة شاملة على الامتثال، الموردين، الأقسام، وحالات CAPA"],
-      receiving: ["استلام الموردين (NFSA)", "التحقق الفوري من القائمة البيضاء لهيئة سلامة الغذاء"],
-      inspection: ["فحص وتفتيش الأقسام", "قوائم تفتيش فندقية شاملة مع حساب النسبة تلقائياً"],
-      capa: ["سجل CAPA والتقارير", "متابعة الحالات المفتوحة وتصدير تقارير Excel و CSV"],
-      whitelist: ["القائمة البيضاء (NFSA)", "إدارة وتحديث قاعدة بيانات الموردين المعتمدين"],
-      settings: ["الشعار والإعدادات", "تخصيص شعار الفندق/المنتجع والهوية البصرية"]
-    };
-
+    // Comprehensive grouped checklists for every hotel/resort department
     const CHECKLISTS = {
-      "Food Safety & Quality": [
-        "حفظ الأغذية المبردة أقل من 5°C والمجمدة أقل من -18°C",
-        "فصل الأغذية النيئة عن الجاهزة للأكل (Cross-Contamination)",
-        "توافر الشهادات الصحية والنظافة الشخصية للعاملين",
-        "بطاقات التاريخ والصلاحية (FIFO / FEFO) مكتملة"
+      "Food Check & Quality": [
+        { group: "الاستلام والتخزين وسلسلة التبريد", items: [
+          "الاستلام من موردين معتمدين في القائمة البيضاء لهيئة سلامة الغذاء (NFSA)",
+          "درجة حرارة استلام وتخزين المبردات (0°C إلى 4°C) ومطابقة سجلات الثلاجات",
+          "درجة حرارة استلام وتخزين المجمدات (-18°C أو أقل) وخلوها من علامات الإذابة وإعادة التجميد",
+          "تطبيق مبدأ التدوير (FIFO / FEFO) ووجود بطاقات تاريخ الصلاحية والإنتاج والفتح",
+          "الفصل التام بين الأغذية النيئة والجاهزة للأكل (Vertical Chiller Storage Hierarchy)"
+        ]},
+        { group: "التحضير والطهي والتبريد وإعادة التسخين", items: [
+          "تطبيق قواعد فك التجميد الآمن (في الثلاجة أو تحت ماء جارٍ بارد أو أثناء الطهي)",
+          "وصول درجات حرارة الطهي الأساسية للحدود الآمنة (الدواجن 75°C، اللحوم المفرومة 71°C، إلخ)",
+          "تطبيق بروتوكول التبريد السريع (من 60°C إلى 21°C خلال ساعتين، ثم إلى 5°C خلال 4 ساعات)",
+          "إعادة التسخين السريع إلى 75°C على الأقل وحفظ الساخن فوق 63°C والبارد تحت 5°C",
+          "التحكم في مسببات الحساسية (Allergens) والبطاقات التعريفية على البوفيه"
+        ]},
+        { group: "النظافة الشخصية والتعقيم والمعدات", items: [
+          "توافر الشهادات الصحية السارية للعاملين والالتزام بالزي النظيف وأغطية الرأس والقفازات",
+          "جاهزية أحواض غسيل الأيدي (مياه دافئة/باردة، صابون، مناشف ورقية، سلة بدواسة)",
+          "التزام بلوح التقطيع والألوان المخصصة لكل نوع غذاء (Color Coding)",
+          "نظافة وتعقيم الأسطح الملامسة للغذاء والمعدات (Slicers, Blenders, Hoods)",
+          "معايرة موازين الحرارة بانتظام وتوفر سجل المعايرة"
+        ]}
       ],
       "Pool Check": [
-        "تركيز الكلور الحر والـ pH ضمن الحدود القياسية",
-        "وضوح المياه وخلو القاع والجدران من الطحالب",
-        "توافر معدات الإنقاذ واللافتات الإرشادية"
+        { group: "جودة وكيمياء المياه", items: [
+          "تركيز الكلور الحر والكلور الكلي ضمن الحدود القياسية (1–3 ppm أو حسب المعيار المعتمد)",
+          "درجة الحموضة (pH) بين 7.2 و 7.6",
+          "توازن القلوية الكلية (Total Alkalinity) والـ Cyanuric Acid ضمن النطاق الآمن",
+          "وضوح المياه تماماً ورؤية مصرف القاع بوضوح (Turbidity / Clarity)",
+          "تسجيل قراءات المياه في السجل اليومي بانتظام (3 مرات يومياً على الأقل)"
+        ]},
+        { group: "السلامة والإنقاذ والتجهيزات", items: [
+          "تواجد المنقذين المؤهلين على الكراسي المخصصة وعدم ترك المسبح بدون مراقبة",
+          "توافر معدات الإنقاذ الكاملة (أطواق النجاة، عصا الإنقاذ، حقيبة إسعافات أولية، لوح إنقاذ)",
+          "سلامة أغطية مصارف القاع (Anti-entrapment grates) وعدم وجود أجزاء مكسورة أو حادة",
+          "توافر اللوحات الإرشادية (الأعماق، عدم القفز، تعليمات الاستحمام قبل النزول)",
+          "نظافة الممرات المحيطة بالمسبح وخلوها من العوائق أو الأسطح الزلقة أو الطحالب",
+          "عمل الدشات ودورات المياه المجاورة للمسبح ونظافتها"
+        ]}
       ],
       "Room Check": [
-        "نظافة وتعقيم الأسطح والحمامات والمفروشات",
-        "سلامة التكييف والكهرباء وأجهزة الإنذار",
-        "عدم وجود تسريبات مياه أو رطوبة"
+        { group: "النظافة والتعقيم (Housekeeping)", items: [
+          "نظافة وتعقيم الغرفة والأرضيات والأسطح عالية التلامس (المقابض، الريموت، المفاتيح)",
+          "نظافة وتعقيم الحمام والمغسلة والمرحاض وعدم وجود ترسبات أو عفن أو روائح",
+          "نظافة وجودة المفروشات والمناشف والوسائد وخلوها من البقع أو التلف",
+          "استخدام ألوان فوط التنظيف المخصصة لمنع التلوث المتبادل (Color-Coded Cloths)"
+        ]},
+        { group: "السلامة والصيانة وجودة المرافق", items: [
+          "سلامة أسقف وحوائط الغرفة وعدم وجود تسريبات مياه أو رطوبة أو تشققات",
+          "عمل كاشف الدخان ونظام الإنذار وقفل الباب الإلكتروني والباب الداخلي والأمان",
+          "سلامة التمديدات الكهربائية والأفياش والغلاية والمكواة ومجفف الشعر",
+          "توافر خريطة إخلاء الحريق واضحة ومثبتة خلف باب الغرفة",
+          "ثبات وسلامة درابزين البلكونة وعدم وجود مخاطر سقوط خاصة للأطفال",
+          "عمل التكييف ونظافة الفلاتر ودرجة حرارة المياه الساخنة والباردة"
+        ]}
       ],
       "Aqua Check": [
-        "سلامة الزحاليق والمفاصل وتدفق المياه",
-        "وجود مشرفين مدربين وتنبيهات السلامة"
+        { group: "سلامة الألعاب المائية والزحاليق", items: [
+          "سلامة سطح الزحاليق والفواصل وعدم وجود حواف حادة أو تشققات",
+          "ضبط تدفق المياه وضغط المضخات في جميع الألعاب وفق مواصفات المصنّع",
+          "تواجد مشرفي الأكوا عند نقطة البداية ونقطة الهبوط لتنظيم الدور ومنع التصادم",
+          "توافر لوحات التعليمات (الحد الأدنى للطول/الوزن، وضعية الانزلاق الآمنة)",
+          "خلو حوض الهبوط من الازدحام والالتزام بعمق المياه المحدد"
+        ]},
+        { group: "الصيانة اليومية والإنقاذ", items: [
+          "توافر سجل الفحص اليومي قبل التشغيل (Pre-opening Checklist) موقّع من الهندسة والإنقاذ",
+          "جودة وكيمياء مياه الأكوا مطابقة للحدود القياسية ومسجلة بانتظام",
+          "سلامة السلالم والأرضيات المضادة للانزلاق ودرابزين الصعود"
+        ]}
       ],
-      "Fire Check": [
-        "صلاحية طفايات الحريق وخلو المخارج من العوائق",
-        "عمل لوحة الإنذار وكاشفات الدخان"
+      "Safety & Fire Check": [
+        { group: "أنظمة الإطفاء والإنذار", items: [
+          "صلاحية جميع طفايات الحريق (الضغط، التيلة، الخرطوم، البطاقة الشهرية)",
+          "خلو مخارج الطوارئ ومسارات الهروب من أي عوائق أو أقفال",
+          "إضاءة لافتات مخارج الطوارئ (EXIT) وعمل إضاءة الطوارئ عند انقطاع الكهرباء",
+          "عمل لوحة إنذار الحريق الرئيسية (FACP) وخلوها من الأعطال (Faults)",
+          "سلامة خراطيم وصناديق الإطفاء (Fire Hose Reels) ومحابس المياه"
+        ]},
+        { group: "التدريب والمخاطر العامة", items: [
+          "توفر خطة الإخلاء وسجل تجارب الإخلاء والتدريب الدوري للعاملين",
+          "تخزين المواد الكيميائية القابلة للاشتعال أو الخطرة في أماكن مخصصة مع بطاقات SDS",
+          "سلامة تمديدات الغاز في المطابخ وتوافر صمام الإغلاق الطارئ وكاشفات تسرب الغاز",
+          "توافر مهمات الوقاية الشخصية (PPE) للعاملين واستخدامها بشكل صحيح",
+          "توفر حقائب الإسعافات الأولية المكتملة والصالحة في الأماكن الحيوية"
+        ]}
       ],
       "POSI Check": [
-        "توافر مطهرات الأيدي وبروتوكول التعامل مع الحالات",
-        "تطهير الأسطح عالية التلامس بانتظام"
+        { group: "الوقاية ومكافحة العدوى", items: [
+          "توافر خطة موثقة لمنع انتشار العدوى (POSI / Outbreak Plan) وتدريب الفرق عليها",
+          "توافر معقمات الأيدي الكحولية في المطاعم واللوبي والمناطق العامة",
+          "الالتزام ببرنامج تنظيف وتطهير الأسطح عالية التلامس بمطهرات معتمدة ومفعّلة ضد الفيروسات",
+          "توافر أدوات التنظيف المخصصة لحالات القيء أو الحوادث البيولوجية (Body Fluid Spill Kit)",
+          "تسجيل حالات الاشتباه المرضي للنزلاء والعاملين والتعامل معها بعزل ومتابعة طبية فورية",
+          "إجراءات الغسيل الحراري للمفروشات الملوثة وفصل الغسيل النظيف عن المتسخ"
+        ]}
       ],
       "Legionella Check": [
-        "درجات حرارة المياه الساخنة والباردة مطابقة",
-        "تنظيف وتعقيم رؤوس الدش وخزانات المياه"
+        { group: "التحكم في درجات الحرارة والتعقيم", items: [
+          "درجة حرارة المياه الباردة عند المخارج أقل من 20°C",
+          "درجة حرارة المياه الساخنة في الخزانات 60°C وعند المخارج 50–55°C خلال دقيقة واحدة",
+          "تنفيذ برنامج شطف المنافذ قليلة الاستخدام (Flushing of Little-Used Outlets) أسبوعياً وتوثيقه",
+          "تنظيف وتعقيم رؤوس الدش والفلاتر (Showerheads & Aerators) بانتظام وتوثيقه",
+          "فحص وتنظيف وتعقيم خزانات المياه الرئيسية والفرعية وسلامة أغطيتها",
+          "توافر نتائج التحاليل المخبرية الدورية لبكتيريا الليجيونيلا (Legionella Lab Reports)"
+        ]}
       ],
       "Irrigation Check": [
-        "مطابقة مواصفات مياه الري وعدم وجود تجمعات راكدة"
+        { group: "مصادر وجودة مياه الري", items: [
+          "توافر تحاليل مخبرية دورية لمياه الري المعالجة (E. coli / Coliforms / Turbidity)",
+          "الالتزام بأوقات الري الآمنة (خارج أوقات تواجد النزلاء لتقليل الرذاذ الهوائي)",
+          "عدم وجود تجمعات مياه راكدة أو تسريبات في الشبكة تجذب الحشرات أو البعوض",
+          "التأكد من الفصل التام وعدم وجود أي وصلات متداخلة (Cross-connections) بين مياه الشرب ومياه الري",
+          "استخدام علامات تحذيرية واضحة للماء غير الصالح للشرب عند نقاط الري"
+        ]}
       ],
       "Pest Control Check": [
-        "سلامة مصائد الحشرات والقوارض وخرائط التوزيع",
-        "عدم وجود فتحات أو مخلفات جاذبة للآفات"
+        { group: "الرقابة والوقاية", items: [
+          "وجود عقد سارٍ مع شركة مكافحة آفات مرخصة وخرائط محدثة لمواقع المصائد والطعوم",
+          "تثبيت محطات القوارض الخارجية وترقيمها وفحصها وتوثيق حالة كل محطة",
+          "سلامة ونظافة مصائد الحشرات الطائرة (EFK) ووضعها بعيداً عن أماكن الطعام المكشوف",
+          "إحكام غلق الأبواب والنوافذ ووجود ستائر هوائية وأسلاك شباك سليمة لمنع دخول الآفات",
+          "عدم وجود أي أثر للآفات (حشرات، قوارض، فضلات، عشوش) في المطابخ والمخازن",
+          "حفظ المبيدات في مخزن مغلق ومخصص مع بطاقات SDS وتراخيص الاستخدام"
+        ]}
+      ],
+      "Quality Check": [
+        { group: "جودة الخدمة والانطباع العام", items: [
+          "مظهر العاملين (الزي الرسمي، النظافة، بطاقة الاسم، اللباقة وحسن الاستقبال)",
+          "جاهزية ونظافة اللوبي والمطاعم والممرات ودورات المياه العامة",
+          "جودة العرض والترتيب وتنوع الأطعمة والمشروبات وتطابقها مع الوصف",
+          "الالتزام بمدة الاستجابة لطلبات النزلاء والشكاوى وتوثيق إغلاقها",
+          "دقة اللوحات الإرشادية والمعلومات المعروضة للنزلاء"
+        ]}
       ],
       "Sustainability": [
-        "فرز المخلفات وترشيد استهلاك الطاقة والمياه",
-        "الالتزام بمعايير Green Star / Travelife"
+        { group: "البيئة والطاقة والمياه (Green Star / Travelife)", items: [
+          "تطبيق برنامج فرز المخلفات من المصدر (بلاستيك، زجاج، ورق، عضوي) والتخلص الآمن",
+          "وجود سياسات وإجراءات موثقة لترشيد استهلاك المياه والطاقة (موفرات، LED، حساسات)",
+          "تقليل استخدام البلاستيك أحادي الاستخدام واستبداله ببدائل صديقة للبيئة",
+          "مراقبة وتسجيل استهلاك المياه والكهرباء والوقود شهرياً لمقارنة الأداء",
+          "التوعية البيئية للنزلاء والعاملين (بطاقات إعادة استخدام المناشف، تدريب الموظفين)"
+        ]}
       ]
     };
 
@@ -738,23 +629,11 @@
     }
 
     function switchTab(id) {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
       document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === id));
-      const meta = PAGE_META[id] || PAGE_META.dashboard;
-      document.getElementById("pageHeading").textContent = meta[0];
-      document.getElementById("pageSub").textContent = meta[1];
-      document.getElementById("sidebar").classList.remove("open");
-      if (id === "dashboard") renderCharts();
-    }
-
-    function toggleTheme() {
-      document.body.classList.toggle("dark");
-      localStorage.setItem(THEME_KEY, document.body.classList.contains("dark") ? "dark" : "light");
-      renderCharts();
     }
 
     function applyBrand() {
-      if (localStorage.getItem(THEME_KEY) === "dark") document.body.classList.add("dark");
       const logo = localStorage.getItem(LOGO_KEY);
       const title = localStorage.getItem(TITLE_KEY);
       const hImg = document.getElementById("headerLogo");
@@ -782,7 +661,7 @@
       reader.onload = () => {
         localStorage.setItem(LOGO_KEY, reader.result);
         applyBrand();
-        showToast("تم رفع وتحديث شعار البرنامج");
+        showToast("تم رفع وتحديث شعار البرنامج بنجاح");
       };
       reader.readAsDataURL(file);
     }
@@ -797,30 +676,49 @@
       const title = document.getElementById("customAppTitle").value.trim();
       if (title) localStorage.setItem(TITLE_KEY, title);
       applyBrand();
-      showToast("تم حفظ الاسم والشعار");
+      showToast("تم حفظ إعدادات الهوية");
     }
 
     function loadChecklist() {
       const dept = document.getElementById("inspDept").value;
-      const items = CHECKLISTS[dept] || [];
-      document.getElementById("checklistContainer").innerHTML = items.map((item, idx) => `
-        <div class="checklist-item">
-          <span>${idx + 1}. ${item}</span>
-          <select class="chk-sel" onchange="calcScore()">
-            <option value="1">مطابق (Pass)</option>
-            <option value="0.5">جزئي (Partial)</option>
-            <option value="0">غير مطابق (Fail)</option>
-          </select>
-        </div>
-      `).join("");
+      const groups = CHECKLISTS[dept] || [];
+      const container = document.getElementById("checklistContainer");
+      let totalQ = 0;
+      let html = "";
+      groups.forEach(g => {
+        html += `<div class="checklist-group-title">${g.group}</div>`;
+        g.items.forEach(item => {
+          totalQ++;
+          html += `
+            <div class="checklist-item">
+              <div class="q-text">${totalQ}. ${item}</div>
+              <div class="q-controls">
+                <select class="chk-sel" onchange="calcScore()">
+                  <option value="1">مطابق (Pass)</option>
+                  <option value="0.5">جزئي (Partial)</option>
+                  <option value="0">غير مطابق (Fail)</option>
+                  <option value="na">لا ينطبق (N/A)</option>
+                </select>
+                <input class="q-note" type="text" placeholder="ملاحظة سريعة..." />
+              </div>
+            </div>`;
+        });
+      });
+      container.innerHTML = html;
+      document.getElementById("questionCountBadge").textContent = `${totalQ} بند`;
       calcScore();
     }
 
     function calcScore() {
       const sels = [...document.querySelectorAll(".chk-sel")];
-      if (!sels.length) return;
-      const sum = sels.reduce((a, s) => a + parseFloat(s.value), 0);
-      currentScore = Math.round((sum / sels.length) * 100);
+      let sum = 0, count = 0;
+      sels.forEach(s => {
+        if (s.value !== "na") {
+          sum += parseFloat(s.value);
+          count++;
+        }
+      });
+      currentScore = count ? Math.round((sum / count) * 100) : 100;
       const badge = document.getElementById("liveScoreBadge");
       badge.textContent = `النتيجة المحسوبة: ${currentScore}%`;
       badge.className = "badge " + (currentScore >= 85 ? "ok" : currentScore >= 70 ? "warn" : "bad");
@@ -846,7 +744,6 @@
           <td><span class="badge ${cls}">${w.status || ""}</span></td>
         </tr>`;
       }).join("");
-      renderAll();
     }
 
     function verifySupplier() {
@@ -891,10 +788,11 @@
       if (file.name.endsWith(".xlsx") || file.name.endsWith(".xls")) {
         reader.onload = ev => {
           const wb = XLSX.read(ev.target.result, { type: "array" });
-          whitelist = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          whitelist = XLSX.utils.sheet_to_json(sheet);
           localStorage.setItem(WL_KEY, JSON.stringify(whitelist));
           renderWhitelistTable();
-          showToast(`تم استيراد ${whitelist.length} مورد من Excel`);
+          showToast(`تم استيراد ${whitelist.length} مورد من ملف Excel`);
         };
         reader.readAsArrayBuffer(file);
       } else {
@@ -939,7 +837,6 @@
       records.unshift({
         date: new Date().toISOString().slice(0, 10),
         type: "استلام",
-        dept: document.getElementById("recvDept").value,
         title: `${document.getElementById("recvDept").value} — ${q}`,
         ref: document.getElementById("recvStandard").value,
         status,
@@ -954,21 +851,32 @@
     function saveInspection() {
       const dept = document.getElementById("inspDept").value;
       const loc = document.getElementById("inspLocation").value.trim();
-      const notes = document.getElementById("inspNotes").value.trim();
+      const generalNotes = document.getElementById("inspNotes").value.trim();
+      // Collect failed/partial notes automatically
+      const failNotes = [];
+      document.querySelectorAll(".checklist-item").forEach(row => {
+        const sel = row.querySelector(".chk-sel").value;
+        const note = row.querySelector(".q-note").value.trim();
+        const text = row.querySelector(".q-text").textContent;
+        if (sel === "0" || sel === "0.5") {
+          failNotes.push(`[${sel === "0" ? "Fail" : "Partial"}] ${text}${note ? " — " + note : ""}`);
+        }
+      });
+      const combinedCapa = [generalNotes, ...failNotes].filter(Boolean).join(" | ") || "مستوفي بالكامل";
+
       const records = getRecords();
       records.unshift({
         date: new Date().toISOString().slice(0, 10),
         type: "تفتيش",
-        dept,
         title: loc ? `${dept} — ${loc}` : dept,
         ref: document.getElementById("inspBody").value,
         status: `${currentScore}%`,
         score: currentScore,
-        capa: notes || (currentScore < 85 ? "CAPA مطلوب" : "مستوفي"),
+        capa: combinedCapa,
         user: document.getElementById("roleSelect").value
       });
       setRecords(records);
-      showToast("تم حفظ نتيجة التفتيش بنجاح");
+      showToast(`تم حفظ نتيجة التفتيش (${currentScore}%) بنجاح`);
     }
 
     function clearAllRecords() {
@@ -979,14 +887,14 @@
 
     function exportExcelWorkbook() {
       if (typeof XLSX === "undefined") {
-        showToast("المكتبة غير متاحة أوفلاين — جاري التصدير CSV");
+        showToast("المكتبة غير متاحة أوفلاين — جاري التصدير بصيغة CSV");
         return exportCSV();
       }
       const records = getRecords();
       const recvs = records.filter(r => r.type === "استلام");
       const insps = records.filter(r => r.type === "تفتيش");
       const oks = recvs.filter(r => r.status === "APPROVED").length;
-      const capas = records.filter(r => /CAPA|SUSPENDED|NOT_FOUND/i.test(r.capa + " " + r.status)).length;
+      const capas = records.filter(r => /CAPA|SUSPENDED|NOT_FOUND|Fail|Partial/i.test(r.capa + " " + r.status)).length;
       const avg = insps.length ? Math.round(insps.reduce((s, r) => s + (Number(r.score) || 0), 0) / insps.length) : 0;
 
       const summarySheet = XLSX.utils.json_to_sheet([
@@ -995,7 +903,6 @@
         { "المؤشر": "إجمالي جولات التفتيش", "القيمة": insps.length },
         { "المؤشر": "متوسط نسبة التفتيش (%)", "القيمة": avg },
         { "المؤشر": "حالات CAPA المفتوحة", "القيمة": capas },
-        { "المؤشر": "إجمالي الموردين في القائمة البيضاء", "القيمة": whitelist.length },
         { "المؤشر": "تاريخ التقرير", "القيمة": new Date().toISOString().slice(0, 10) }
       ]);
 
@@ -1008,15 +915,14 @@
       const wlSheet = XLSX.utils.json_to_sheet(whitelist.map(w => ({
         "الاسم بالعربية": w.nameAr || "", "الاسم بالإنجليزية": w.nameEn || "",
         "البطاقة الضريبية": w.taxCardNo || "", "كود القائمة البيضاء": w.listCode || "",
-        "النشاط المعتمد": w.approvedActivity || "", "الحالة": w.status || "",
-        "تاريخ الإصدار": w.issueDate || ""
+        "النشاط المعتمد": w.approvedActivity || "", "الحالة": w.status || "", "تاريخ الإصدار": w.issueDate || ""
       })));
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, summarySheet, "Summary_KPIs");
       XLSX.utils.book_append_sheet(wb, logsSheet, "Logs_&_CAPA");
       XLSX.utils.book_append_sheet(wb, wlSheet, "NFSA_Whitelist");
-      XLSX.writeFile(wb, `Hotel-QA-Executive-Report-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.writeFile(wb, `Hotel-QA-Report-${new Date().toISOString().slice(0,10)}.xlsx`);
       showToast("تم تحميل تقرير Excel الاحترافي بنجاح");
     }
 
@@ -1030,141 +936,36 @@
       a.click();
     }
 
-    function badgeClass(r) {
-      return (r.status === "APPROVED" || parseFloat(r.status) >= 85) ? "ok" :
-        (r.status === "SUSPENDED" || parseFloat(r.status) < 70) ? "bad" : "warn";
-    }
-
-    function renderCharts() {
-      if (typeof Chart === "undefined") return;
-      const records = getRecords();
-      const insps = records.filter(r => r.type === "تفتيش");
-      const recvs = records.filter(r => r.type === "استلام");
-      const dark = document.body.classList.contains("dark");
-      const textColor = dark ? "#cbd5e1" : "#334155";
-      const gridColor = dark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.06)";
-
-      // Dept Bar Chart
-      const deptMap = {};
-      insps.forEach(r => {
-        const d = r.dept || r.title.split("—")[0].trim();
-        if (!deptMap[d]) deptMap[d] = [];
-        deptMap[d].push(Number(r.score) || 0);
-      });
-      let labels = Object.keys(deptMap);
-      let vals = labels.map(k => Math.round(deptMap[k].reduce((a, b) => a + b, 0) / deptMap[k].length));
-      if (!labels.length) {
-        labels = ["Food Safety", "Pool Check", "Room Check", "Fire Check", "Pest Control"];
-        vals = [0, 0, 0, 0, 0];
-      }
-
-      if (deptChartInst) deptChartInst.destroy();
-      deptChartInst = new Chart(document.getElementById("deptChart"), {
-        type: "bar",
-        data: {
-          labels,
-          datasets: [{
-            label: "متوسط المطابقة %",
-            data: vals,
-            backgroundColor: vals.map(v => v >= 85 ? "#0f766e" : v >= 70 ? "#d97706" : "#0284c7"),
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            y: { beginAtZero: true, max: 100, ticks: { color: textColor }, grid: { color: gridColor } },
-            x: { ticks: { color: textColor }, grid: { display: false } }
-          }
-        }
-      });
-
-      // Status Doughnut Chart
-      const approved = recvs.filter(r => r.status === "APPROVED").length;
-      const suspended = recvs.filter(r => r.status === "SUSPENDED").length;
-      const notFound = recvs.filter(r => r.status === "NOT_FOUND").length;
-      const hasData = (approved + suspended + notFound) > 0;
-
-      if (statusChartInst) statusChartInst.destroy();
-      statusChartInst = new Chart(document.getElementById("statusChart"), {
-        type: "doughnut",
-        data: {
-          labels: hasData ? ["معتمد (NFSA)", "موقوف (Suspended)", "غير مدرج (Not Found)"] : ["لا توجد بيانات بعد"],
-          datasets: [{
-            data: hasData ? [approved, suspended, notFound] : [1],
-            backgroundColor: hasData ? ["#16a34a", "#dc2626", "#f59e0b"] : ["#cbd5e1"],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          cutout: "65%",
-          plugins: { legend: { position: "bottom", labels: { color: textColor, font: { family: "Cairo" } } } }
-        }
-      });
-    }
-
     function renderAll() {
       const records = getRecords();
       const recvs = records.filter(r => r.type === "استلام");
-      const insps = records.filter(r => r.type === "تفتيش");
       const oks = recvs.filter(r => r.status === "APPROVED").length;
-      const capasList = records.filter(r => /CAPA|SUSPENDED|NOT_FOUND/i.test(r.capa + " " + r.status));
+      const capas = records.filter(r => /CAPA|SUSPENDED|NOT_FOUND|Fail|Partial/i.test(r.capa + " " + r.status)).length;
+      const insps = records.filter(r => r.type === "تفتيش");
       const avg = insps.length ? Math.round(insps.reduce((s, r) => s + (Number(r.score) || 0), 0) / insps.length) : 0;
-      const okRate = recvs.length ? Math.round((oks / recvs.length) * 100) : 0;
-      const overall = (recvs.length && insps.length) ? Math.round((okRate + avg) / 2) : (insps.length ? avg : okRate);
 
       document.getElementById("kpiRecv").textContent = recvs.length;
       document.getElementById("kpiOk").textContent = oks;
-      document.getElementById("kpiOkRate").textContent = `نسبة المطابقة: ${okRate}%`;
-      document.getElementById("kpiCapa").textContent = capasList.length;
+      document.getElementById("kpiCapa").textContent = capas;
       document.getElementById("kpiScore").textContent = `${avg}%`;
-      document.getElementById("kpiInspCount").textContent = `${insps.length} جولة تفتيش`;
-      document.getElementById("kpiWlTotal").textContent = whitelist.length;
-      document.getElementById("kpiWlApproved").textContent = `${whitelist.filter(w => w.status === "APPROVED").length} معتمد`;
-      document.getElementById("kpiOverall").textContent = `${overall}%`;
-      document.getElementById("dashCapaBadge").textContent = `${capasList.length} حالة`;
 
-      // Department Progress Bars
-      const deptMap = {};
-      insps.forEach(r => {
-        const d = r.dept || r.title.split("—")[0].trim();
-        if (!deptMap[d]) deptMap[d] = [];
-        deptMap[d].push(Number(r.score) || 0);
-      });
-      const deptKeys = Object.keys(deptMap);
-      document.getElementById("deptProgressContainer").innerHTML = deptKeys.length ? deptKeys.map(k => {
-        const v = Math.round(deptMap[k].reduce((a, b) => a + b, 0) / deptMap[k].length);
-        const col = v >= 85 ? "#16a34a" : v >= 70 ? "#d97706" : "#dc2626";
-        return `<div class="prog-row">
-          <div class="prog-head"><span>${k}</span><span>${v}% (${deptMap[k].length} جولة)</span></div>
-          <div class="prog-track"><div class="prog-fill" style="width:${v}%;background:${col};"></div></div>
-        </div>`;
-      }).join("") : `<div style="color:var(--muted);font-size:0.88rem;padding:12px 0;">ابدأ بإضافة جولة تفتيش من قائمة "فحص وتفتيش الأقسام" لظهور مؤشرات كل قسم تلقائياً.</div>`;
+      const rowHtml = r => {
+        const cls = r.status === "APPROVED" || parseFloat(r.status) >= 85 ? "ok" :
+          (r.status === "SUSPENDED" || parseFloat(r.status) < 70 ? "bad" : "warn");
+        return `<tr>
+          <td>${r.date}</td><td>${r.type}</td><td>${r.title}</td>
+          <td>${r.ref || "-"}</td><td><span class="badge ${cls}">${r.status}</span></td>
+          <td>${r.capa}</td><td>${r.user || "-"}</td>
+        </tr>`;
+      };
+      document.getElementById("logBody").innerHTML = records.map(rowHtml).join("") ||
+        `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد سجلات بعد</td></tr>`;
 
-      // Filtered Log Table
-      const q = norm(document.getElementById("logSearch")?.value || "");
-      const filtered = q ? records.filter(r => norm(r.title + " " + r.capa + " " + r.ref).includes(q)) : records;
-      document.getElementById("logBody").innerHTML = filtered.length ? filtered.map(r => `<tr>
-        <td>${r.date}</td><td>${r.type}</td><td>${r.title}</td>
-        <td>${r.ref || "-"}</td><td><span class="badge ${badgeClass(r)}">${r.status}</span></td>
-        <td>${r.capa}</td><td>${r.user || "-"}</td>
-      </tr>`).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد سجلات مطابقة</td></tr>`;
-
-      // Recent Table on Dashboard
-      document.getElementById("dashRecentBody").innerHTML = records.slice(0, 6).map(r => `<tr>
-        <td>${r.date}</td><td>${r.type}</td><td>${r.title}</td>
-        <td>${r.ref ? r.ref.split("—")[0].trim() : "-"}</td>
-        <td><span class="badge ${badgeClass(r)}">${r.status}</span></td>
-      </tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد عمليات مسجلة بعد</td></tr>`;
-
-      // Open CAPA Table on Dashboard
-      document.getElementById("dashCapaBody").innerHTML = capasList.slice(0, 6).map(r => `<tr>
-        <td>${r.date}</td><td>${r.title}</td><td>${r.capa}</td>
-      </tr>`).join("") || `<tr><td colspan="3" style="text-align:center;color:var(--muted);">ممتاز! لا توجد حالات CAPA مفتوحة</td></tr>`;
-
-      renderCharts();
+      document.getElementById("dashRecentBody").innerHTML = records.slice(0, 5).map(r => {
+        const cls = r.status === "APPROVED" || parseFloat(r.status) >= 85 ? "ok" :
+          (r.status === "SUSPENDED" || parseFloat(r.status) < 70 ? "bad" : "warn");
+        return `<tr><td>${r.date}</td><td>${r.type}</td><td>${r.title}</td><td><span class="badge ${cls}">${r.status}</span></td></tr>`;
+      }).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted);">ابدأ بتسجيل استلام أو تفتيش</td></tr>`;
     }
 
     if ("serviceWorker" in navigator) {
@@ -1175,7 +976,7 @@
 
     applyBrand();
     loadChecklist();
-    loadWhitelist();
+    loadWhitelist().then(renderAll);
   </script>
 </body>
 </html>
