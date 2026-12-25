@@ -1,25 +1,24 @@
 {
-  "name": "Hotel & Resort QA Suite",
-  "short_name": "QA Suite",
-  "start_url": "./",
+  "id": "./",
+  "name": "Quality & Food Safety Field App",
+  "short_name": "QA Field",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1220",
+  "background_color": "#0f172a",
   "theme_color": "#0f766e",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }
