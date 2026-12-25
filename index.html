@@ -1,472 +1,131 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Quality & Food Safety Department</title>
-  <meta name="theme-color" content="#0f766e" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c5c" />
+  <title>Hotel &amp; Resort Q&amp;S Inspection System</title>
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Hotel%20%26%20Resort%20Q%26S%20Inspection%22%2C%22short_name%22%3A%22Q%26S%20Inspect%22%2C%22start_url%22%3A%22.%2Findex.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f7f9%22%2C%22theme_color%22%3A%22%230f4c5c%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20rx%3D%2732%27%20fill%3D%27%230f4c5c%27%2F%3E%3Cpath%20d%3D%27M52%2098l28%2028%2060-60%27%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%2718%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
   <style>
-    :root {
-      --bg: #f4f7f6;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --border: #e2e8f0;
-      --ok: #15803d; --ok-bg: #dcfce7;
-      --warn: #b45309; --warn-bg: #fef3c7;
-      --bad: #b91c1c; --bad-bg: #fee2e2;
-    }
-    * { box-sizing: border-box; font-family: 'Cairo', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 84px; }
-
-    /* Compact App-Like Top Bar (matching field inspection style) */
-    .app-bar {
-      background: #0f172a; color: #fff;
-      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      position: sticky; top: 0; z-index: 60; box-shadow: 0 2px 12px rgba(0,0,0,0.18);
-    }
-    .app-bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .app-logo {
-      width: 38px; height: 38px; border-radius: 10px; background: #0f766e;
-      display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; cursor: pointer;
-    }
-    .app-logo img { width: 100%; height: 100%; object-fit: cover; }
-    .app-bar-title { font-size: 0.88rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .app-bar-sub { font-size: 0.7rem; color: #5eead4; display: block; }
-    .app-bar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .icon-btn {
-      width: 36px; height: 36px; border-radius: 10px; border: none; cursor: pointer;
-      font-size: 1.1rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
-    }
-    .icon-btn.add { background: #14b8a6; color: #0f172a; }
-    .icon-btn.close { background: rgba(255,255,255,0.14); color: #fff; }
-
-    /* Clean Segmented Switcher */
-    .seg-bar {
-      display: flex; gap: 6px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--border);
-      overflow-x: auto; position: sticky; top: 58px; z-index: 50;
-    }
-    .seg-btn {
-      border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
-      border-radius: 999px; padding: 6px 13px; font-size: 0.82rem; font-weight: 700; white-space: nowrap; cursor: pointer;
-    }
-    .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .container { max-width: 980px; margin: 14px auto; padding: 0 12px; }
-    .view { display: none; }
-    .view.active { display: block; }
-
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.04);
-    }
-    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-    @media (max-width: 640px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
-    .kpi .v { font-size: 1.35rem; font-weight: 800; color: var(--primary-dark); }
-    .kpi .l { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
-
-    label { display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 9px 11px; font-size: 0.9rem; background: #fff;
-    }
-    .field { margin-bottom: 11px; }
-    .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-
-    .btn { border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
-    .btn-excel { background: #15803d; color: #fff; }
-    .btn-light { background: #e2e8f0; color: var(--ink); }
-
-    .q-group { font-size: 0.82rem; font-weight: 800; color: var(--primary-dark); background: #f0fdfa; padding: 6px 10px; border-radius: 8px; margin: 10px 0 6px; }
-    .q-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #fafafa; }
-    .q-item .t { font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
-    .q-item .c { display: flex; gap: 6px; flex-wrap: wrap; }
-    .q-item select { width: auto; flex: 1; min-width: 120px; padding: 6px 8px; font-size: 0.83rem; }
-    .q-item input { flex: 1.5; min-width: 140px; padding: 6px 8px; font-size: 0.83rem; }
-
-    .alert { padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; display: none; margin-bottom: 10px; }
-    .alert.ok { display: block; background: var(--ok-bg); color: var(--ok); }
-    .alert.warn { display: block; background: var(--warn-bg); color: var(--warn); }
-    .alert.bad { display: block; background: var(--bad-bg); color: var(--bad); }
-
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
-    .badge.ok { background: var(--ok-bg); color: var(--ok); }
-    .badge.warn { background: var(--warn-bg); color: var(--warn); }
-    .badge.bad { background: var(--bad-bg); color: var(--bad); }
-
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-    th { background: #f8fafc; font-weight: 800; }
-
-    /* Floating Action Button (+) */
-    .fab {
-      position: fixed; bottom: 18px; left: 18px; width: 56px; height: 56px; border-radius: 50%;
-      background: var(--primary); color: #fff; border: none; font-size: 1.7rem; font-weight: 800;
-      box-shadow: 0 8px 24px rgba(15,118,110,0.38); cursor: pointer; z-index: 70;
-    }
-
-    .toast {
-      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff;
-      padding: 10px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 90;
-    }
-    .toast.show { opacity: 1; }
-
-    @media print { .app-bar, .seg-bar, .fab, .toast, .no-print { display: none !important; } }
+    :root{--primary:#0f4c5c;--primary-light:#1b6b7f;--accent:#e36414;--bg:#f4f7f9;--surface:#fff;--border:#d8e1e8;--text:#1c2833;--muted:#5d6d7e;--ok:#1e8449;--ok-bg:#e8f6ef;--warn:#b7791f;--warn-bg:#fef5e7;--err:#c0392b;--err-bg:#fdedec;--radius:10px;--shadow:0 2px 10px rgba(15,76,92,.07)}
+    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+    header{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow)}
+    header h1{margin:0;font-size:1.25rem}header .sub{font-size:.85rem;opacity:.88}.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+    nav.tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:0 12px;gap:4px;position:sticky;top:0;z-index:20}
+    nav.tabs button{border:none;background:transparent;padding:14px 16px;font-size:.92rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+    nav.tabs button.active{color:var(--primary);border-bottom-color:var(--accent)}
+    main{max-width:1280px;margin:0 auto;padding:20px 16px 48px}.panel{display:none}.panel.active{display:block}
+    .grid{display:grid;gap:16px}.grid-4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.grid-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+    .card h2,.card h3{margin:0 0 12px;font-size:1.05rem;color:var(--primary)}.kpi-value{font-size:1.9rem;font-weight:700;margin:4px 0}.kpi-label{font-size:.82rem;color:var(--muted);text-transform:uppercase}
+    .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.76rem;font-weight:600}.badge-ok{background:var(--ok-bg);color:var(--ok)}.badge-warn{background:var(--warn-bg);color:var(--warn)}.badge-err{background:var(--err-bg);color:var(--err)}.badge-info{background:#e8f1f5;color:var(--primary)}
+    .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:7px;font-size:.88rem;font-weight:600;cursor:pointer}
+    .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}.btn-sm{padding:4px 10px;font-size:.8rem}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+    input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:.9rem;font-family:inherit;background:#fff}textarea{min-height:68px}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.87rem}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--border);vertical-align:top}th{background:#f0f4f7;color:var(--primary);font-weight:700;white-space:nowrap}
+    .checklist-item{display:grid;grid-template-columns:1fr auto minmax(180px,260px);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+    @media(max-width:720px){.checklist-item{grid-template-columns:1fr}}
+    .bar-row{display:grid;grid-template-columns:160px 1fr 48px;gap:10px;align-items:center;margin-bottom:8px;font-size:.85rem}.bar-track{background:#e6edf2;border-radius:6px;height:12px;overflow:hidden}.bar-fill{height:100%;background:var(--primary);border-radius:6px}
+    .status-banner{padding:10px 14px;border-radius:8px;margin-top:10px;font-size:.88rem;font-weight:600}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.toolbar input,.toolbar select{width:auto;min-width:170px}.muted{color:var(--muted);font-size:.84rem}.mt{margin-top:16px}
+    footer{text-align:center;color:var(--muted);font-size:.8rem;padding:16px}
   </style>
 </head>
 <body>
-  <header class="app-bar">
-    <div class="app-bar-left">
-      <div class="app-logo" onclick="openView('settings')" title="تغيير الشعار">
-        <img id="hdrLogoImg" src="icons/icon-192.png" alt="Logo" />
-      </div>
-      <div>
-        <div class="app-bar-title" id="hdrTitle">QUALITY & FOOD SAFETY DEPARTMENT</div>
-        <span class="app-bar-sub" id="hdrScore">جاهز للتفتيش • 100%</span>
-      </div>
-    </div>
-    <div class="app-bar-actions no-print">
-      <button class="icon-btn add" onclick="openView('inspect')" title="فحص جديد">+</button>
-      <button class="icon-btn close" onclick="openView('home')" title="الرئيسية">✕</button>
-    </div>
+  <header><div><h1>Hotel &amp; Resort Quality &amp; Safety Inspection</h1><div class="sub">Offline-ready PWA &bull; HACCP &bull; Fire &amp; Life Safety &bull; CAPA &bull; NFSA White List</div></div>
+    <div class="header-actions"><button class="btn" id="btn-export-csv" type="button">Export CSV</button><button class="btn" id="btn-backup" type="button">Backup JSON</button><button class="btn" id="btn-install" type="button" style="display:none;">Install App</button><span class="badge badge-info">Local Storage Active</span></div>
   </header>
-
-  <nav class="seg-bar no-print">
-    <button class="seg-btn active" data-v="home" onclick="openView('home')">الرئيسية</button>
-    <button class="seg-btn" data-v="inspect" onclick="openView('inspect')">فحص ميداني</button>
-    <button class="seg-btn" data-v="recv" onclick="openView('recv')">استلام NFSA</button>
-    <button class="seg-btn" data-v="log" onclick="openView('log')">السجل و CAPA</button>
-    <button class="seg-btn" data-v="wl" onclick="openView('wl')">القائمة البيضاء</button>
-    <button class="seg-btn" data-v="settings" onclick="openView('settings')">اللوجو والإعدادات</button>
+  <nav class="tabs" role="tablist">
+    <button class="active" data-tab="dashboard" role="tab">Dashboard</button>
+    <button data-tab="new-inspection" role="tab">New Inspection</button>
+    <button data-tab="log" role="tab">Inspections Log</button>
+    <button data-tab="audits" role="tab">External Audit Bodies</button>
+    <button data-tab="receiving" role="tab">Supplier Receiving (NFSA)</button>
   </nav>
-
-  <main class="container">
-    <!-- Home -->
-    <section id="home" class="view active">
-      <div class="kpi-strip">
-        <div class="kpi"><div class="v" id="kRecv">0</div><div class="l">استلامات</div></div>
-        <div class="kpi"><div class="v" id="kOk">0</div><div class="l">مطابق NFSA</div></div>
-        <div class="kpi"><div class="v" id="kCapa">0</div><div class="l">CAPA مفتوح</div></div>
-        <div class="kpi"><div class="v" id="kAvg">0%</div><div class="l">متوسط الفحص</div></div>
-      </div>
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <strong style="font-size:0.95rem;">أحدث الجولات والاستلامات</strong>
-          <div style="display:flex;gap:6px;" class="no-print">
-            <button class="btn btn-excel" onclick="exportXLSX()">Excel (.xlsx)</button>
-            <button class="btn btn-light" onclick="window.print()">PDF</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>التاريخ</th><th>النوع</th><th>القسم / المورد</th><th>النتيجة</th></tr></thead>
-            <tbody id="homeRows"></tbody>
-          </table>
-        </div>
-      </div>
+  <main>
+    <section id="tab-dashboard" class="panel active"><div class="grid grid-4" id="kpi-cards"></div>
+      <div class="grid grid-2 mt"><div class="card"><h2>Average Score by Department</h2><div id="dept-chart"></div></div>
+        <div class="card"><h2>Open CAPA Tracking</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Department</th><th>Issue</th><th>Due</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead><tbody id="capa-body"></tbody></table></div></div></div>
+      <div class="card mt"><h2>Recent Inspections</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Department</th><th>Area</th><th>Audit Type</th><th>Inspector</th><th>Score</th><th>Status</th></tr></thead><tbody id="recent-inspections"></tbody></table></div></div>
     </section>
-
-    <!-- Field Inspection -->
-    <section id="inspect" class="view">
-      <div class="card">
-        <div class="row2">
-          <div class="field">
-            <label>القسم</label>
-            <select id="deptSel" onchange="renderChecklist()"></select>
-          </div>
-          <div class="field">
-            <label>المرجع / الجهة</label>
-            <select id="bodySel">
-              <option>NFSA</option><option>ISO 22000</option><option>E-CRISTAL</option>
-              <option>Preverisk / PrevSafe</option><option>FTO / ABTA</option><option>Highfield</option>
-              <option>FDA / USDA</option><option>SFDA</option><option>EOS</option><option>Travelife</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>الموقع / الغرفة / المسبح</label>
-            <input id="locInput" placeholder="مثال: المطبخ الرئيسي / مسبح 1" />
-          </div>
-        </div>
-        <div id="chkBox"></div>
-        <div class="field">
-          <label>ملاحظات / CAPA</label>
-          <textarea id="noteInput" rows="2" placeholder="الإجراء التصحيحي المطلوب..."></textarea>
-        </div>
-        <button class="btn btn-primary" onclick="saveInsp()">حفظ التفتيش</button>
-      </div>
-    </section>
-
-    <!-- Receiving -->
-    <section id="recv" class="view">
-      <div class="card">
-        <div class="row2">
-          <div class="field">
-            <label>الدور</label>
-            <select id="roleSel" onchange="checkWL()">
-              <option value="Quality Doctor">Quality Doctor</option>
-              <option value="Admin">Admin</option>
-              <option value="Inspector">Inspector</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>المورد أو البطاقة الضريبية</label>
-            <input id="wlQuery" placeholder="مثال: النيل أو 100-445-812 أو الدلتا" oninput="checkWL()" />
-          </div>
-          <div class="field">
-            <label>حرارة الاستلام (°C)</label>
-            <input type="number" step="0.1" id="tempInput" placeholder="4.0" />
-          </div>
-        </div>
-        <div id="wlAlert" class="alert"></div>
-        <div class="field" id="ovrBox" style="display:none;">
-          <label>سبب التجاوز / CAPA</label>
-          <input id="ovrReason" placeholder="اعتماد مؤقت لحين تحديث الشهادة" />
-        </div>
-        <button id="saveRecvBtn" class="btn btn-primary" onclick="saveRecv()">حفظ الاستلام</button>
-      </div>
-    </section>
-
-    <!-- Log & CAPA -->
-    <section id="log" class="view">
-      <div class="card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;" class="no-print">
-          <button class="btn btn-excel" onclick="exportXLSX()">تحميل Excel (.xlsx)</button>
-          <button class="btn btn-light" onclick="exportCSV()">CSV</button>
-          <button class="btn btn-light" onclick="clearLogs()">مسح</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>التاريخ</th><th>النوع</th><th>العنوان</th><th>المرجع</th><th>الحالة</th><th>CAPA</th></tr></thead>
-            <tbody id="logRows"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Whitelist -->
-    <section id="wl" class="view">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <strong>القائمة البيضاء NFSA (<span id="wlCnt">0</span>)</strong>
-          <button class="btn btn-excel" onclick="downloadWLTemplate()">قالب Excel</button>
-        </div>
-        <input type="file" id="wlUpload" accept=".xlsx,.xls,.csv,.json" onchange="importWL(event)" />
-        <div class="table-wrap" style="margin-top:12px;">
-          <table>
-            <thead><tr><th>الاسم</th><th>البطاقة الضريبية</th><th>الكود</th><th>النشاط</th><th>الحالة</th></tr></thead>
-            <tbody id="wlRows"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Settings & Logo -->
-    <section id="settings" class="view">
-      <div class="card">
-        <div class="field">
-          <label>اسم المنشأة / العنوان</label>
-          <input id="titleInput" placeholder="QUALITY & FOOD SAFETY DEPARTMENT" />
-        </div>
-        <div class="field">
-          <label>رفع شعار (Logo)</label>
-          <input type="file" accept="image/*" onchange="setLogo(event)" />
-        </div>
-        <button class="btn btn-primary" onclick="saveSettings()">حفظ</button>
-      </div>
-    </section>
+    <section id="tab-new-inspection" class="panel"><div class="card"><h2>New Quality &amp; Safety Inspection</h2>
+      <form id="inspection-form"><div class="form-grid">
+        <div><label for="insp-dept">Department *</label><select id="insp-dept" required></select></div>
+        <div><label for="insp-type">Audit Type *</label><select id="insp-type" required><option>Food Safety / HACCP</option><option>Internal Routine</option><option>Fire &amp; Life Safety</option><option>Guest Room Quality</option><option>Pool &amp; Water Safety</option><option>Occupational Health &amp; Safety</option></select></div>
+        <div><label for="insp-area">Area / Outlet *</label><input id="insp-area" type="text" placeholder="e.g. Main Kitchen Cold Room 2" required /></div>
+        <div><label for="insp-inspector">Inspector Name *</label><input id="insp-inspector" type="text" placeholder="e.g. Karim Saqer" required /></div>
+        <div><label for="insp-date">Date *</label><input id="insp-date" type="date" required /></div>
+        <div><label for="insp-owner">Responsible Owner (for CAPA)</label><input id="insp-owner" type="text" placeholder="e.g. Executive Chef" /></div></div>
+        <h3 class="mt">Inspection Checklist <span class="badge badge-info" id="live-score">Score: 100%</span></h3><div id="checklist-container"></div>
+        <div class="mt"><label for="insp-summary">Overall Findings / Notes</label><textarea id="insp-summary" placeholder="General observations..."></textarea></div>
+        <div class="toolbar mt"><label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text);"><input type="checkbox" id="auto-capa" checked style="width:auto;" />Auto-create CAPA entries for failed checklist items</label></div>
+        <div class="mt"><button class="btn btn-primary" type="submit">Save Inspection</button> <button class="btn" type="reset">Reset</button></div></form></div></section>
+    <section id="tab-log" class="panel"><div class="card"><h2>Inspections Log</h2><div class="toolbar"><input id="log-search" type="search" placeholder="Search area, inspector..." /><select id="log-dept-filter"></select><select id="log-status-filter"><option value="">All Statuses</option><option value="Compliant">Compliant</option><option value="Needs Action">Needs Action</option><option value="Critical">Critical</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Date</th><th>Department</th><th>Area</th><th>Audit Type</th><th>Inspector</th><th>Score</th><th>Status</th><th>Failed</th><th>Actions</th></tr></thead><tbody id="log-body"></tbody></table></div></div>
+      <div class="card mt"><h2>Full CAPA Register</h2><div class="toolbar"><select id="capa-status-filter"><option value="">All Statuses</option><option value="Open">Open</option><option value="In Progress">In Progress</option><option value="Closed">Closed</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>CAPA ID</th><th>Inspection</th><th>Department</th><th>Finding / Action Plan</th><th>Owner</th><th>Due Date</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody id="capa-full-body"></tbody></table></div></div></section>
+    <section id="tab-audits" class="panel"><div class="card"><h2>External Audit Bodies &amp; Certifications</h2><div class="table-wrap"><table><thead><tr><th>Body / Standard</th><th>Scope</th><th>Last Audit</th><th>Next Audit</th><th>Score</th><th>Status</th><th>Contact</th></tr></thead><tbody id="audits-body"></tbody></table></div></div>
+      <div class="card mt"><h3>Add External Audit Record</h3><form id="audit-form" class="form-grid"><input id="aud-name" required placeholder="Audit Body / Standard" /><input id="aud-scope" placeholder="Scope" /><input id="aud-last" type="date" /><input id="aud-next" type="date" /><input id="aud-score" placeholder="Score / Grade" /><select id="aud-status"><option>Certified</option><option>Scheduled</option><option>Action Required</option><option>Pending Renewal</option></select><input id="aud-contact" placeholder="Contact / Auditor" /><button class="btn btn-primary" type="submit">Add Record</button></form></div></section>
+    <section id="tab-receiving" class="panel"><div class="grid grid-2"><div class="card"><h2>Supplier Receiving Check</h2><form id="receiving-form"><div class="form-grid">
+      <div><label for="rec-supplier">Supplier Name *</label><input id="rec-supplier" list="nfsa-datalist" required placeholder="Check NFSA White List..." /><datalist id="nfsa-datalist"></datalist></div>
+      <div><label for="rec-category">Product Category *</label><select id="rec-category"><option>Dairy &amp; Eggs</option><option>Meat &amp; Poultry</option><option>Seafood</option><option>Fresh Produce</option><option>Dry &amp; Canned Goods</option><option>Frozen Foods</option><option>Beverages &amp; Water</option><option>Bakery &amp; Pastry</option><option>Cleaning Chemicals</option></select></div>
+      <div><label for="rec-vehicle-temp">Vehicle Temp (C)</label><input id="rec-vehicle-temp" type="number" step="0.1" /></div>
+      <div><label for="rec-product-temp">Product Temp (C)</label><input id="rec-product-temp" type="number" step="0.1" /></div>
+      <div><label for="rec-packaging">Packaging</label><select id="rec-packaging"><option value="Intact">Intact &amp; Labeled</option><option value="Minor Damage">Minor Damage</option><option value="Rejected">Damaged / Unlabeled</option></select></div>
+      <div><label for="rec-expiry">Shelf Life / Expiry</label><select id="rec-expiry"><option value="Valid">Valid</option><option value="Short">Short (&lt;25%)</option><option value="Expired">Expired</option></select></div></div>
+      <div id="nfsa-check-banner" class="status-banner" style="display:none;"></div><div class="mt"><button class="btn btn-primary" type="submit">Log Receiving Delivery</button></div></form></div>
+      <div class="card"><h2>Local NFSA White List Directory</h2><div class="toolbar"><input id="nfsa-search" type="search" placeholder="Search supplier or reg no..." /></div>
+      <div class="table-wrap" style="max-height:280px;overflow-y:auto;"><table><thead><tr><th>Supplier</th><th>NFSA Reg #</th><th>Category</th><th>Status</th></tr></thead><tbody id="nfsa-body"></tbody></table></div>
+      <form id="nfsa-add-form" class="form-grid mt"><input id="nfsa-new-name" placeholder="Supplier Name" required /><input id="nfsa-new-reg" placeholder="NFSA Reg #" required /><input id="nfsa-new-cat" placeholder="Category" required /><button class="btn btn-accent" type="submit">Add to White List</button></form></div></div>
+      <div class="card mt"><h2>Receiving Log</h2><div class="table-wrap"><table><thead><tr><th>Date/Time</th><th>Supplier</th><th>Category</th><th>NFSA Status</th><th>Temps</th><th>Packaging</th><th>Expiry</th><th>Decision</th></tr></thead><tbody id="receiving-body"></tbody></table></div></div></section>
   </main>
-
-  <button class="fab no-print" onclick="openView('inspect')" title="فحص جديد">+</button>
-  <div id="toast" class="toast"></div>
-
+  <footer>Hotel &amp; Resort Quality &amp; Safety Inspection PWA &bull; GitHub Pages compatible &bull; Local browser storage.</footer>
   <script>
-    const K_REC = "qa_v5_records", K_WL = "qa_v5_wl", K_LOGO = "qa_v5_logo", K_TITLE = "qa_v5_title";
-    const CHECKLISTS = {
-      "Food Check & Quality": [
-        { g: "الاستلام والتبريد", q: ["الاستلام من موردين معتمدين NFSA", "حرارة المبردات 0–4°C", "حرارة المجمدات -18°C أو أقل", "FIFO / FEFO وبطاقات الصلاحية", "فصل النيء عن الجاهز (Vertical Chiller)"] },
-        { g: "الطهي والنظافة", q: ["فك التجميد الآمن", "حرارة الطهي الآمنة", "التبريد السريع (60→21→5°C)", "الشهادات الصحية وأحواض غسيل الأيدي", "ألواح التقطيع الملونة ومعايرة الحرارة"] }
-      ],
-      "Pool Check": [
-        { g: "المياه والسلامة", q: ["الكلور الحر والـ pH (7.2–7.6)", "وضوح المياه والسجل اليومي", "تواجد المنقذين ومعدات الإنقاذ", "أغطية المصارف واللوحات الإرشادية"] }
-      ],
-      "Room Check": [
-        { g: "الغرف والهاوس كيبنج", q: ["تعقيم الأسطح والحمام والمفروشات", "فوط التنظيف الملونة", "عدم وجود تسريبات أو رطوبة", "كاشف الدخان وخريطة الإخلاء والبلكونة"] }
-      ],
-      "Aqua Check": [
-        { g: "الأكوا بارك", q: ["سلامة الزحاليق وتدفق المياه", "مشرفو البداية والهبوط", "فحص ما قبل التشغيل وكيمياء المياه"] }
-      ],
-      "Safety & Fire Check": [
-        { g: "الحريق والسلامة", q: ["صلاحية الطفايات ومخارج الطوارئ", "لوحة الإنذار وخراطيم الإطفاء", "خطط الإخلاء وSDS والغاز وPPE"] }
-      ],
-      "POSI Check": [
-        { g: "مكافحة العدوى", q: ["خطة POSI ومعقمات الأيدي", "تطهير الأسطح وحقيبة الطوارئ", "عزل الحالات والغسيل الحراري"] }
-      ],
-      "Legionella Check": [
-        { g: "الليجيونيلا", q: ["البارد <20°C والساخن 60°C", "شطف المنافذ وتعقيم رؤوس الدش", "خزانات المياه والتحاليل المخبرية"] }
-      ],
-      "Irrigation Check": [
-        { g: "الري", q: ["تحاليل مياه الري وأوقات التشغيل", "عدم وجود تجمعات أو Cross-connection"] }
-      ],
-      "Pest Control Check": [
-        { g: "مكافحة الآفات", q: ["العقد والخرائط ومحطات القوارض", "مصائد EFK وإحكام الغلق ومخزن المبيدات"] }
-      ],
-      "Sustainability": [
-        { g: "الاستدامة", q: ["فرز المخلفات وترشيد المياه والطاقة", "تقليل البلاستيك ومعايير Green Star / Travelife"] }
-      ]
+    const DEPARTMENTS = ["Front Office","Housekeeping","Kitchen & Culinary","Pastry & Bakery","Main Restaurant (F&B Service)","Room Service / In-Room Dining","Banquet & Events","Pool & Beach Operations","Spa & Wellness","Engineering & Maintenance","Security & Fire Safety","Laundry","Purchasing & Receiving","Stores & Cold Rooms","Stewarding","HR & Staff Housing","Kids Club & Animation","Grounds & Landscaping"];
+    const CHECKLIST_TEMPLATES = {
+      "Food Safety / HACCP":["Personal hygiene, hairnets & handwashing compliance","Cold room / chiller temps (0 to 5 C)","Freezer temps (-18 C or below)","Hot holding temps (>= 63 C)","Color-coded boards & separation","FIFO/FEFO date labeling complete","Food contact surfaces sanitized","Pest control traps intact"],
+      "Fire & Life Safety":["Emergency exits unobstructed & illuminated","Fire extinguishers accessible & certified","Fire alarm panel normal","Emergency lighting functional","Electrical panels clear (1m)","Evacuation maps posted"],
+      "Internal Routine":["General cleanliness & sanitation","SOP documentation followed","Equipment clean & safe","Waste bins covered & lined","Chemical storage labeled & separated","Staff grooming standards met"],
+      "Guest Room Quality":["Bathroom sanitation spotless","Linens & towels crisp & odor-free","HVAC, lighting & TV working","Minibar stocked & within expiry","Amenities complete","No maintenance defects"],
+      "Pool & Water Safety":["Free chlorine & pH recorded","Lifeguard & rescue gear ready","Depth markers & signage visible","Pool deck slip-resistant","Shower/footbath operational"],
+      "Occupational Health & Safety":["Required PPE worn","SDS sheets accessible","Wet-floor signs deployed","First aid kit stocked","Safe lifting/ladder practices"]
     };
-
-    let wl = [], match = null, score = 100;
-    const norm = s => (s || "").toString().toLowerCase().replace(/[أإآا]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim();
-    const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); };
-
-    function openView(v) {
-      document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === v));
-      document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.v === v));
-    }
-
-    function initDepts() {
-      const sel = document.getElementById("deptSel");
-      sel.innerHTML = Object.keys(CHECKLISTS).map(k => `<option>${k}</option>`).join("");
-      renderChecklist();
-    }
-
-    function renderChecklist() {
-      const groups = CHECKLISTS[document.getElementById("deptSel").value] || [];
-      let n = 0, html = "";
-      groups.forEach(gr => {
-        html += `<div class="q-group">${gr.g}</div>`;
-        gr.q.forEach(txt => {
-          n++;
-          html += `<div class="q-item"><div class="t">${n}. ${txt}</div><div class="c">
-            <select class="chk" onchange="calc()"><option value="1">Pass</option><option value="0.5">Partial</option><option value="0">Fail</option><option value="na">N/A</option></select>
-            <input class="qnote" placeholder="ملاحظة..." />
-          </div></div>`;
-        });
-      });
-      document.getElementById("chkBox").innerHTML = html;
-      calc();
-    }
-
-    function calc() {
-      let sum = 0, cnt = 0;
-      document.querySelectorAll(".chk").forEach(s => { if (s.value !== "na") { sum += parseFloat(s.value); cnt++; } });
-      score = cnt ? Math.round((sum / cnt) * 100) : 100;
-      document.getElementById("hdrScore").textContent = `جاهز للتفتيش • ${score}%`;
-    }
-
-    async function loadWL() {
-      try { const r = await fetch("./data/nfsa-whitelist.json", { cache: "no-store" }); if (r.ok) wl = await r.json(); } catch(_){}
-      const c = localStorage.getItem(K_WL); if (c) wl = JSON.parse(c);
-      renderWL();
-    }
-
-    function renderWL() {
-      document.getElementById("wlCnt").textContent = wl.length;
-      document.getElementById("wlRows").innerHTML = wl.map(x => `<tr><td>${x.nameAr||""}</td><td>${x.taxCardNo||""}</td><td>${x.listCode||""}</td><td>${x.approvedActivity||""}</td><td><span class="badge ${x.status==="APPROVED"?"ok":"bad"}">${x.status||""}</span></td></tr>`).join("");
-    }
-
-    function checkWL() {
-      const q = norm(document.getElementById("wlQuery").value);
-      const al = document.getElementById("wlAlert"), box = document.getElementById("ovrBox"), btn = document.getElementById("saveRecvBtn");
-      const role = document.getElementById("roleSel").value;
-      if (!q) { al.className="alert"; match=null; box.style.display="none"; btn.disabled=false; return; }
-      const hit = wl.find(x => norm(x.nameAr).includes(q) || norm(x.nameEn).includes(q) || norm(x.taxCardNo).includes(q));
-      if (hit && hit.status === "APPROVED") {
-        match = hit; al.className="alert ok"; al.textContent=`APPROVED: ${hit.nameAr} (${hit.listCode})`; box.style.display="none"; btn.disabled=false;
-      } else if (hit) {
-        match = hit; al.className="alert bad"; al.textContent=`${hit.status}: ${hit.nameAr}`; box.style.display="block"; btn.disabled=!["Admin","Quality Doctor"].includes(role);
-      } else {
-        match = { nameAr: document.getElementById("wlQuery").value, status: "NOT_FOUND" };
-        al.className="alert warn"; al.textContent="NOT_FOUND في القائمة المحلية"; box.style.display="block"; btn.disabled=false;
-      }
-    }
-
-    function importWL(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      if (/\.xlsx?$/i.test(f.name)) {
-        r.onload = ev => { wl = XLSX.utils.sheet_to_json(XLSX.read(ev.target.result,{type:"array"}).Sheets[XLSX.read(ev.target.result,{type:"array"}).SheetNames[0]]); localStorage.setItem(K_WL,JSON.stringify(wl)); renderWL(); toast("تم استيراد Excel"); };
-        r.readAsArrayBuffer(f);
-      } else {
-        r.onload = () => { wl = f.name.endsWith(".json") ? JSON.parse(r.result) : []; localStorage.setItem(K_WL,JSON.stringify(wl)); renderWL(); toast("تم التحديث"); };
-        r.readAsText(f);
-      }
-    }
-    function downloadWLTemplate() { if (typeof XLSX==="undefined") return; const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(wl),"NFSA_Whitelist"); XLSX.writeFile(wb,"NFSA-Whitelist.xlsx"); }
-
-    const recs = () => JSON.parse(localStorage.getItem(K_REC) || "[]");
-    const saveRecs = r => { localStorage.setItem(K_REC, JSON.stringify(r)); renderAll(); };
-
-    function saveRecv() {
-      const q = document.getElementById("wlQuery").value.trim(); if (!q) return toast("أدخل المورد");
-      const st = match?.status || "NOT_FOUND", ovr = document.getElementById("ovrReason").value.trim();
-      if (st !== "APPROVED" && !ovr) return toast("أدخل سبب التجاوز");
-      const r = recs();
-      r.unshift({ date: new Date().toISOString().slice(0,10), type:"استلام", title:q, ref:"NFSA", status:st, score:st==="APPROVED"?100:0, capa:st==="APPROVED"?"مطابق":`CAPA: ${ovr}` });
-      saveRecs(r); toast("تم حفظ الاستلام"); openView("home");
-    }
-
-    function saveInsp() {
-      const dept = document.getElementById("deptSel").value, loc = document.getElementById("locInput").value.trim();
-      const notes = [];
-      document.querySelectorAll(".q-item").forEach(row => {
-        const v = row.querySelector(".chk").value, n = row.querySelector(".qnote").value.trim(), t = row.querySelector(".t").textContent;
-        if (v==="0"||v==="0.5") notes.push(`${v==="0"?"Fail":"Partial"}: ${t}${n?" ("+n+")":""}`);
-      });
-      const capa = [document.getElementById("noteInput").value.trim(), ...notes].filter(Boolean).join(" | ") || "مستوفي";
-      const r = recs();
-      r.unshift({ date: new Date().toISOString().slice(0,10), type:"تفتيش", title:loc?`${dept} - ${loc}`:dept, ref:document.getElementById("bodySel").value, status:`${score}%`, score, capa });
-      saveRecs(r); toast(`تم حفظ التفتيش (${score}%)`); openView("home");
-    }
-
-    function clearLogs() { if (confirm("مسح السجلات؟")) saveRecs([]); }
-
-    function exportXLSX() {
-      if (typeof XLSX==="undefined") return exportCSV();
-      const r = recs(), wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r), "Logs_CAPA");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(wl), "NFSA_Whitelist");
-      XLSX.writeFile(wb, `QA-Report-${new Date().toISOString().slice(0,10)}.xlsx`);
-      toast("تم تحميل Excel");
-    }
-
-    function exportCSV() {
-      const rows = [["Date","Type","Title","Ref","Status","CAPA"], ...recs().map(x=>[x.date,x.type,x.title,x.ref,x.status,x.capa])];
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(["\uFEFF"+rows.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n")],{type:"text/csv;charset=utf-8;"}));
-      a.download = "qa-report.csv"; a.click();
-    }
-
-    function renderAll() {
-      const r = recs(), rv = r.filter(x=>x.type==="استلام"), ins = r.filter(x=>x.type==="تفتيش");
-      document.getElementById("kRecv").textContent = rv.length;
-      document.getElementById("kOk").textContent = rv.filter(x=>x.status==="APPROVED").length;
-      document.getElementById("kCapa").textContent = r.filter(x=>/CAPA|SUSPENDED|NOT_FOUND|Fail|Partial/i.test(x.capa+x.status)).length;
-      document.getElementById("kAvg").textContent = (ins.length ? Math.round(ins.reduce((a,b)=>a+(b.score||0),0)/ins.length) : 0) + "%";
-      document.getElementById("homeRows").innerHTML = r.slice(0,6).map(x=>`<tr><td>${x.date}</td><td>${x.type}</td><td>${x.title}</td><td><span class="badge ${x.status==="APPROVED"||parseFloat(x.status)>=85?"ok":"warn"}">${x.status}</span></td></tr>`).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted)">لا توجد سجلات</td></tr>`;
-      document.getElementById("logRows").innerHTML = r.map(x=>`<tr><td>${x.date}</td><td>${x.type}</td><td>${x.title}</td><td>${x.ref}</td><td>${x.status}</td><td>${x.capa}</td></tr>`).join("");
-    }
-
-    function setLogo(e) { const f=e.target.files[0]; if(!f)return; const rd=new FileReader(); rd.onload=()=>{ localStorage.setItem(K_LOGO,rd.result); applyBrand(); toast("تم تحديث اللوجو"); }; rd.readAsDataURL(f); }
-    function saveSettings() { const t=document.getElementById("titleInput").value.trim(); if(t) localStorage.setItem(K_TITLE,t); applyBrand(); toast("تم الحفظ"); }
-    function applyBrand() {
-      const lg = localStorage.getItem(K_LOGO), ti = localStorage.getItem(K_TITLE);
-      if (lg) document.getElementById("hdrLogoImg").src = lg;
-      if (ti) { document.getElementById("hdrTitle").textContent = ti; document.getElementById("titleInput").value = ti; }
-    }
-
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=6").catch(()=>{}));
-    applyBrand(); initDepts(); loadWL().then(renderAll);
+    const DEFAULT_STATE = {
+      inspections:[{id:"INSP-1001",date:"2026-12-23",department:"Kitchen & Culinary",area:"Main Kitchen Cold Room 1",auditType:"Food Safety / HACCP",inspector:"Karim Saqer",score:88,status:"Compliant",failedItems:["FIFO/FEFO date labeling complete"],notes:"Corrected on spot."},{id:"INSP-1002",date:"2026-12-22",department:"Security & Fire Safety",area:"East Wing Stairwell B",auditType:"Fire & Life Safety",inspector:"A. Mansour",score:100,status:"Compliant",failedItems:[],notes:"All clear."},{id:"INSP-1003",date:"2026-12-20",department:"Pool & Beach Operations",area:"Main Lagoon Pool",auditType:"Pool & Water Safety",inspector:"S. Hassan",score:75,status:"Needs Action",failedItems:["Pool deck slip-resistant"],notes:"Loose drain cover."}],
+      capas:[{id:"CAPA-201",inspId:"INSP-1003",department:"Pool & Beach Operations",issue:"Pool deck drain cover loose",owner:"Engineering Manager",dueDate:"2026-12-27",priority:"High",status:"In Progress"},{id:"CAPA-202",inspId:"INSP-1001",department:"Kitchen & Culinary",issue:"FIFO/FEFO labels on prep trays",owner:"Sous Chef",dueDate:"2026-12-26",priority:"Medium",status:"Open"}],
+      audits:[{name:"NFSA (National Food Safety Authority)",scope:"Food Safety & White List",last:"2026-10-12",next:"2027-04-12",score:"93% / White List",status:"Certified",contact:"inspections@nfsa.gov.eg"},{name:"Cristal International Standards",scope:"Food, Water & Pool POSI",last:"2026-11-05",next:"2027-02-05",score:"91%",status:"Certified",contact:"Regional Auditor"},{name:"SGS - ISO 22000",scope:"FSMS Certification",last:"2026-08-20",next:"2027-08-20",score:"Pass",status:"Certified",contact:"fsms@sgs-partner.example"},{name:"Civil Defense / Fire Authority",scope:"Fire & Life Safety",last:"2026-09-15",next:"2027-03-15",score:"Approved",status:"Scheduled",contact:"Local Office"}],
+      nfsaList:[{name:"Almarai Egypt Dairy",reg:"NFSA-WL-1042",category:"Dairy & Eggs",status:"White Listed"},{name:"Juhayna Food Industries",reg:"NFSA-WL-1088",category:"Dairy & Eggs",status:"White Listed"},{name:"Americana Meat & Poultry",reg:"NFSA-WL-2015",category:"Meat & Poultry",status:"White Listed"},{name:"Red Sea Fresh Seafood Co.",reg:"NFSA-WL-3091",category:"Seafood",status:"White Listed"},{name:"Delta Green Produce",reg:"NFSA-WL-4110",category:"Fresh Produce",status:"White Listed"},{name:"Nile Valley Dry Goods",reg:"NFSA-WL-5024",category:"Dry & Canned Goods",status:"White Listed"}],
+      receiving:[{dt:"2026-12-25 08:15",supplier:"Almarai Egypt Dairy",category:"Dairy & Eggs",nfsa:"White Listed",temps:"3.2 / 3.8 C",packaging:"Intact",expiry:"Valid",decision:"Accepted"}]
+    };
+    const STORAGE_KEY="hotel_qs_app_v1";let state=loadState();
+    function loadState(){try{const r=localStorage.getItem(STORAGE_KEY);return r?Object.assign({},DEFAULT_STATE,JSON.parse(r)):JSON.parse(JSON.stringify(DEFAULT_STATE));}catch(e){return JSON.parse(JSON.stringify(DEFAULT_STATE));}}
+    function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+    function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+    function badge(st){const cls=["Compliant","Certified","Accepted","Closed","White Listed"].includes(st)?"badge-ok":["Needs Action","In Progress","Scheduled","Pending Renewal","Conditional"].includes(st)?"badge-warn":["Critical","Open","Rejected","Action Required","Not Listed"].includes(st)?"badge-err":"badge-info";return "<span class=\"badge "+cls+"\">"+esc(st)+"</span>";}
+    document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));b.classList.add("active");document.getElementById("tab-"+b.dataset.tab).classList.add("active");}));
+    function initDropdowns(){document.getElementById("insp-dept").innerHTML=DEPARTMENTS.map(d=>"<option>"+esc(d)+"</option>").join("");document.getElementById("log-dept-filter").innerHTML="<option value=\"\">All Departments</option>"+DEPARTMENTS.map(d=>"<option>"+esc(d)+"</option>").join("");document.getElementById("insp-date").value=new Date().toISOString().slice(0,10);}
+    function renderChecklist(){const items=CHECKLIST_TEMPLATES[document.getElementById("insp-type").value]||CHECKLIST_TEMPLATES["Internal Routine"];const box=document.getElementById("checklist-container");box.innerHTML=items.map((t,i)=>"<div class=\"checklist-item\"><div><strong>"+(i+1)+".</strong> "+esc(t)+"</div><select class=\"chk-result\" data-idx=\""+i+"\" data-text=\""+esc(t)+"\" style=\"width:120px;\"><option value=\"pass\">Pass</option><option value=\"fail\">Fail</option><option value=\"na\">N/A</option></select><input class=\"chk-note\" data-idx=\""+i+"\" type=\"text\" placeholder=\"Note / finding\" /></div>").join("");box.querySelectorAll(".chk-result").forEach(s=>s.addEventListener("change",updateLiveScore));updateLiveScore();}
+    function updateLiveScore(){const res=[...document.querySelectorAll(".chk-result")].map(s=>s.value);const app=res.filter(r=>r!=="na");const score=app.length?Math.round((app.filter(r=>r==="pass").length/app.length)*100):100;const el=document.getElementById("live-score");el.textContent="Score: "+score+"%";el.className="badge "+(score>=85?"badge-ok":score>=70?"badge-warn":"badge-err");return score;}
+    document.getElementById("insp-type").addEventListener("change",renderChecklist);
+    document.getElementById("inspection-form").addEventListener("submit",e=>{e.preventDefault();const score=updateLiveScore();const failed=[];document.querySelectorAll(".chk-result").forEach(s=>{if(s.value==="fail"){const n=document.querySelector(".chk-note[data-idx=\""+s.dataset.idx+"\"]").value.trim();failed.push(n?s.dataset.text+" - "+n:s.dataset.text);}});const id="INSP-"+(1001+state.inspections.length);const dept=document.getElementById("insp-dept").value;const status=score>=85?"Compliant":score>=70?"Needs Action":"Critical";state.inspections.unshift({id,date:document.getElementById("insp-date").value,department:dept,area:document.getElementById("insp-area").value.trim(),auditType:document.getElementById("insp-type").value,inspector:document.getElementById("insp-inspector").value.trim(),score,status,failedItems:failed,notes:document.getElementById("insp-summary").value.trim()});if(document.getElementById("auto-capa").checked&&failed.length){const due=new Date(Date.now()+3*86400000).toISOString().slice(0,10);const owner=document.getElementById("insp-owner").value.trim()||dept+" Head";failed.forEach((f,i)=>state.capas.unshift({id:"CAPA-"+(201+state.capas.length+i),inspId:id,department:dept,issue:f,owner,dueDate:due,priority:score<70?"Critical":"High",status:"Open"}));}saveState();renderAll();e.target.reset();document.getElementById("insp-date").value=new Date().toISOString().slice(0,10);renderChecklist();alert("Saved "+id+" ("+score+"% - "+status+").");});
+    function renderDashboard(){const t=state.inspections.length;const avg=t?Math.round(state.inspections.reduce((a,b)=>a+b.score,0)/t):0;const oc=state.capas.filter(c=>c.status!=="Closed").length;const recPct=state.receiving.length?Math.round((state.receiving.filter(r=>r.decision==="Accepted").length/state.receiving.length)*100):100;document.getElementById("kpi-cards").innerHTML="<div class=\"card\"><div class=\"kpi-label\">Total Inspections</div><div class=\"kpi-value\">"+t+"</div></div><div class=\"card\"><div class=\"kpi-label\">Avg Score</div><div class=\"kpi-value\">"+avg+"%</div></div><div class=\"card\"><div class=\"kpi-label\">Open CAPAs</div><div class=\"kpi-value\">"+oc+"</div></div><div class=\"card\"><div class=\"kpi-label\">Supplier Acceptance</div><div class=\"kpi-value\">"+recPct+"%</div></div>";const byD={};state.inspections.forEach(i=>{byD[i.department]=byD[i.department]||[];byD[i.department].push(i.score);});document.getElementById("dept-chart").innerHTML=Object.entries(byD).map(([d,s])=>{const a=Math.round(s.reduce((x,y)=>x+y,0)/s.length);return "<div class=\"bar-row\"><div>"+esc(d)+"</div><div class=\"bar-track\"><div class=\"bar-fill\" style=\"width:"+a+"%\"></div></div><strong>"+a+"%</strong></div>";}).join("")||"<p class=\"muted\">No data yet.</p>";document.getElementById("capa-body").innerHTML=state.capas.filter(c=>c.status!=="Closed").slice(0,6).map(c=>"<tr><td>"+esc(c.id)+"</td><td>"+esc(c.department)+"</td><td>"+esc(c.issue)+"</td><td>"+esc(c.dueDate)+"</td><td>"+badge(c.priority)+"</td><td>"+badge(c.status)+"</td><td><button class=\"btn btn-sm\" onclick=\"cycleCapa('"+esc(c.id)+"')\">Advance</button></td></tr>").join("")||"<tr><td colspan=\"7\" class=\"muted\">No open CAPAs.</td></tr>";document.getElementById("recent-inspections").innerHTML=state.inspections.slice(0,6).map(i=>"<tr><td>"+esc(i.date)+"</td><td>"+esc(i.department)+"</td><td>"+esc(i.area)+"</td><td>"+esc(i.auditType)+"</td><td>"+esc(i.inspector)+"</td><td><strong>"+i.score+"%</strong></td><td>"+badge(i.status)+"</td></tr>").join("");}
+    window.cycleCapa=id=>{const c=state.capas.find(x=>x.id===id);if(!c)return;c.status=c.status==="Open"?"In Progress":c.status==="In Progress"?"Closed":"Open";saveState();renderAll();};
+    window.delInsp=id=>{if(!confirm("Delete "+id+"?"))return;state.inspections=state.inspections.filter(i=>i.id!==id);saveState();renderAll();};
+    function renderLog(){const q=document.getElementById("log-search").value.toLowerCase();const d=document.getElementById("log-dept-filter").value;const st=document.getElementById("log-status-filter").value;document.getElementById("log-body").innerHTML=state.inspections.filter(i=>(!d||i.department===d)&&(!st||i.status===st)&&(!q||(i.area+" "+i.inspector+" "+i.notes+" "+i.id).toLowerCase().includes(q))).map(i=>"<tr><td>"+esc(i.id)+"</td><td>"+esc(i.date)+"</td><td>"+esc(i.department)+"</td><td>"+esc(i.area)+"</td><td>"+esc(i.auditType)+"</td><td>"+esc(i.inspector)+"</td><td><strong>"+i.score+"%</strong></td><td>"+badge(i.status)+"</td><td>"+(i.failedItems?i.failedItems.length:0)+"</td><td><button class=\"btn btn-sm\" onclick=\"delInsp('"+esc(i.id)+"')\">Delete</button></td></tr>").join("");const cst=document.getElementById("capa-status-filter").value;document.getElementById("capa-full-body").innerHTML=state.capas.filter(c=>!cst||c.status===cst).map(c=>"<tr><td>"+esc(c.id)+"</td><td>"+esc(c.inspId)+"</td><td>"+esc(c.department)+"</td><td>"+esc(c.issue)+"</td><td>"+esc(c.owner)+"</td><td>"+esc(c.dueDate)+"</td><td>"+badge(c.priority)+"</td><td>"+badge(c.status)+"</td><td><button class=\"btn btn-sm\" onclick=\"cycleCapa('"+esc(c.id)+"')\">Next</button></td></tr>").join("");}
+    ["log-search","log-dept-filter","log-status-filter","capa-status-filter"].forEach(id=>{document.getElementById(id).addEventListener("input",renderLog);document.getElementById(id).addEventListener("change",renderLog);});
+    function renderAudits(){document.getElementById("audits-body").innerHTML=state.audits.map(a=>"<tr><td><strong>"+esc(a.name)+"</strong></td><td>"+esc(a.scope)+"</td><td>"+esc(a.last)+"</td><td>"+esc(a.next)+"</td><td>"+esc(a.score)+"</td><td>"+badge(a.status)+"</td><td>"+esc(a.contact)+"</td></tr>").join("");}
+    document.getElementById("audit-form").addEventListener("submit",e=>{e.preventDefault();state.audits.unshift({name:document.getElementById("aud-name").value.trim(),scope:document.getElementById("aud-scope").value.trim(),last:document.getElementById("aud-last").value||"-",next:document.getElementById("aud-next").value||"-",score:document.getElementById("aud-score").value.trim()||"-",status:document.getElementById("aud-status").value,contact:document.getElementById("aud-contact").value.trim()||"-"});saveState();renderAudits();e.target.reset();});
+    function checkNfsa(n){const k=n.trim().toLowerCase();return k?state.nfsaList.find(s=>s.name.toLowerCase()===k||s.name.toLowerCase().includes(k))||null:null;}
+    document.getElementById("rec-supplier").addEventListener("input",e=>{const b=document.getElementById("nfsa-check-banner");const v=e.target.value.trim();if(!v){b.style.display="none";return;}const m=checkNfsa(v);b.style.display="block";if(m){b.style.background="var(--ok-bg)";b.style.color="var(--ok)";b.textContent="NFSA White List Match: "+m.name+" ("+m.reg+") - "+m.status;}else{b.style.background="var(--err-bg)";b.style.color="var(--err)";b.textContent="Warning: NOT on local NFSA White List. Hold & verify before accepting.";}});
+    function renderReceiving(){const q=document.getElementById("nfsa-search").value.toLowerCase();document.getElementById("nfsa-datalist").innerHTML=state.nfsaList.map(s=>"<option value=\""+esc(s.name)+"\"></option>").join("");document.getElementById("nfsa-body").innerHTML=state.nfsaList.filter(s=>!q||(s.name+" "+s.reg+" "+s.category).toLowerCase().includes(q)).map(s=>"<tr><td>"+esc(s.name)+"</td><td>"+esc(s.reg)+"</td><td>"+esc(s.category)+"</td><td>"+badge(s.status)+"</td></tr>").join("");document.getElementById("receiving-body").innerHTML=state.receiving.map(r=>"<tr><td>"+esc(r.dt)+"</td><td>"+esc(r.supplier)+"</td><td>"+esc(r.category)+"</td><td>"+badge(r.nfsa)+"</td><td>"+esc(r.temps)+"</td><td>"+esc(r.packaging)+"</td><td>"+esc(r.expiry)+"</td><td>"+badge(r.decision)+"</td></tr>").join("");}
+    document.getElementById("nfsa-search").addEventListener("input",renderReceiving);
+    document.getElementById("nfsa-add-form").addEventListener("submit",e=>{e.preventDefault();state.nfsaList.unshift({name:document.getElementById("nfsa-new-name").value.trim(),reg:document.getElementById("nfsa-new-reg").value.trim(),category:document.getElementById("nfsa-new-cat").value.trim(),status:"White Listed"});saveState();renderReceiving();renderDashboard();e.target.reset();});
+    document.getElementById("receiving-form").addEventListener("submit",e=>{e.preventDefault();const sup=document.getElementById("rec-supplier").value.trim();const m=checkNfsa(sup);const pkg=document.getElementById("rec-packaging").value;const exp=document.getElementById("rec-expiry").value;const vt=document.getElementById("rec-vehicle-temp").value||"-";const pt=document.getElementById("rec-product-temp").value||"-";const dec=(!m||pkg==="Rejected"||exp==="Expired")?"Rejected":"Accepted";state.receiving.unshift({dt:new Date().toISOString().slice(0,16).replace("T"," "),supplier:sup,category:document.getElementById("rec-category").value,nfsa:m?"White Listed":"Not Listed",temps:vt+" / "+pt+" C",packaging:pkg,expiry:exp,decision:dec});saveState();renderAll();e.target.reset();document.getElementById("nfsa-check-banner").style.display="none";});
+    document.getElementById("btn-export-csv").addEventListener("click",()=>{const h=["ID","Date","Department","Area","Audit Type","Inspector","Score","Status","Failed","Notes"];const rows=state.inspections.map(i=>[i.id,i.date,i.department,i.area,i.auditType,i.inspector,i.score,i.status,(i.failedItems||[]).join("; "),i.notes]);const csv=[h,...rows].map(r=>r.map(v=>"\""+String(v??"").replace(/"/g,"\"\"")+"\"").join(",")).join("\n");dl("inspections-log.csv",csv,"text/csv");});
+    document.getElementById("btn-backup").addEventListener("click",()=>dl("hotel-qs-backup.json",JSON.stringify(state,null,2),"application/json"));
+    function dl(n,c,m){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+    function renderAll(){renderDashboard();renderLog();renderAudits();renderReceiving();}
+    initDropdowns();renderChecklist();renderAll();
   </script>
 </body>
 </html>
