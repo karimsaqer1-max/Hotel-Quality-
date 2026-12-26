@@ -5,6 +5,9 @@ service cloud.firestore {
     // Replace with the manager email (lowercase), same as config.js
     function isMgr() { return signedIn() && request.auth.token.email == 'karimsaqer1@gmail.com'; }
     function isMember() { return signedIn() && exists(/databases/$(database)/documents/approved/$(request.auth.uid)); }
+    function role() { return get(/databases/$(database)/documents/approved/$(request.auth.uid)).data.get('role', 'inspector'); }
+    function canWrite() { return isMgr() || (isMember() && role() != 'viewer'); }
+    function canDelete() { return isMgr() || (isMember() && role() == 'qm'); }
     match /approved/{uid} {
       allow read: if isMgr() || (signedIn() && request.auth.uid == uid);
       allow write: if isMgr();
@@ -15,8 +18,8 @@ service cloud.firestore {
       allow delete: if isMgr();
     }
     match /settings/{d} { allow read: if isMember() || isMgr(); allow write: if isMgr(); }
-    match /notes/{id} { allow read, create, update: if isMember() || isMgr(); allow delete: if isMgr(); }
-    match /checks/{id} { allow read, create, update: if isMember() || isMgr(); allow delete: if isMgr(); }
-    match /recv/{id} { allow read, create, update: if isMember() || isMgr(); allow delete: if isMgr(); }
+    match /notes/{id} { allow read: if isMember() || isMgr(); allow create, update: if canWrite(); allow delete: if canDelete(); }
+    match /checks/{id} { allow read: if isMember() || isMgr(); allow create, update: if canWrite(); allow delete: if canDelete(); }
+    match /recv/{id} { allow read: if isMember() || isMgr(); allow create, update: if canWrite(); allow delete: if canDelete(); }
   }
 }
