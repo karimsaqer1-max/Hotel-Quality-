@@ -1,4 +1,4 @@
-# Quality Inspection — دليل التشغيل السريع (v20)
+# Quality Inspection — دليل التشغيل السريع (v21)
 
 ## الملفات
 - `index.html` — التطبيق كله.
