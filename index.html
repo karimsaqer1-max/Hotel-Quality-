@@ -99,6 +99,11 @@ nav.mini{width:68px}nav.mini button{font-size:0;gap:0;justify-content:center}.na
 @media print{:root:root:root{--ink:#000;--mut:#444;--card:#fff;--line:#ccc;--bg:#fff}header,nav,.noprint,.fab{display:none}body{padding:0}.card{border:0;padding:0;box-shadow:none}.note{break-inside:avoid}.note img{width:auto;max-height:200px}}
 .rph3{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .rph img,.rph3 img{width:auto;height:auto;max-width:100%;max-height:280px;margin:0 auto;object-fit:contain}
+#progbox{position:fixed;inset:0;z-index:9999;background:#0b1b2eb3;display:flex;align-items:center;justify-content:center;padding:24px}
+#progbox .pgc{background:#fff;color:#14355f;border-radius:16px;padding:22px;width:100%;max-width:320px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pgs{width:46px;height:46px;border-radius:50%;border:5px solid #d7e6ee;border-top-color:#12a1ad;animation:pgspin .8s linear infinite}
+.pgb{width:100%;height:10px;border-radius:6px;background:#d7e6ee;overflow:hidden}.pgb i{display:block;height:100%;width:0;background:#12a1ad;transition:width .2s}
+@keyframes pgspin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -190,7 +195,7 @@ const inR=n=>(!f.from||n.date>=f.from)&&(!f.to||n.date<=f.to);
 function deptChips(){return '<div class="chips">'+Object.keys(D).map(k=>'<label class="chip" style="margin:0"><input type="checkbox" name="dp" value="'+k+'">'+dn(k)+'</label>').join('')+'</div>'}
 function radios(name,keys,labels,def){return '<div class="chips">'+keys.map((k,i)=>'<label class="chip'+(k===def?' on':'')+'" style="margin:0"><input type="radio" name="'+name+'" value="'+k+'"'+(k===def?' checked':'')+'>'+labels[i]+'</label>').join('')+'</div>'}
 function head(){return '<header><div class="top">'+logoImg()+'<div><h1><span id="ht">'+e(s.hotel||'Hotel')+'</span> — '+e(appName())+'</h1><div class="sub">'+new Date().toLocaleDateString(ar()?'ar-EG':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</div></div><div style="margin-inline-start:auto;display:flex;gap:6px"><button class="lang" onclick="tab=\'recv\';rsub=\'exp\';R()">🔔'+(alertN()?'<b style="background:#d2584f;border-radius:9px;padding:0 6px;margin-inline-start:4px;font-size:12px">'+alertN()+'</b>':'')+'</button><button class="lang" onclick="togTheme()">'+thIcon()+'</button><button class="lang" onclick="cycAcc()">🎨</button><button class="lang" onclick="s.lang=ar()?\'en\':\'ar\';save();R()">'+t('lg')+'</button></div></div>'+
-'<div class="hotel"><span>'+t('hotel')+'</span>'+(HL().length>1?'<select style="margin-top:4px;background:#ffffff26;border:1px solid #ffffff66;color:#fff" onchange="switchH(this.value)">'+HL().map(x=>'<option style="color:#000" value="'+x.id+'"'+(x.id===curH?' selected':'')+'>'+e(x.name||'—')+'</option>').join('')+'</select>':'')+'<input id="hn" value="'+e(s.hotel)+'" placeholder="'+t('hph')+'" oninput="hotelSet(this.value)"'+(ADM?'':' disabled')+'>'+(ADM?'<a href="#" style="color:#fff;font-size:13px" onclick="addHotel();return false">+ '+t('addh')+'</a>':'')+'</div><div class="who">'+e(ME?(ME.name||ME.email||''):'')+' · '+t(ADM?'mgr':(ROLE&&L['n_rl_'+ROLE]?'n_rl_'+ROLE:'role'))+(ME?' · <a href="#" style="color:#fff" onclick="AU.signOut().then(()=>location.reload());return false">'+t('so')+'</a>':'')+' · v24</div></header>'}
+'<div class="hotel"><span>'+t('hotel')+'</span>'+(HL().length>1?'<select style="margin-top:4px;background:#ffffff26;border:1px solid #ffffff66;color:#fff" onchange="switchH(this.value)">'+HL().map(x=>'<option style="color:#000" value="'+x.id+'"'+(x.id===curH?' selected':'')+'>'+e(x.name||'—')+'</option>').join('')+'</select>':'')+'<input id="hn" value="'+e(s.hotel)+'" placeholder="'+t('hph')+'" oninput="hotelSet(this.value)"'+(ADM?'':' disabled')+'>'+(ADM?'<a href="#" style="color:#fff;font-size:13px" onclick="addHotel();return false">+ '+t('addh')+'</a>':'')+'</div><div class="who">'+e(ME?(ME.name||ME.email||''):'')+' · '+t(ADM?'mgr':(ROLE&&L['n_rl_'+ROLE]?'n_rl_'+ROLE:'role'))+(ME?' · <a href="#" style="color:#fff" onclick="AU.signOut().then(()=>location.reload());return false">'+t('so')+'</a>':'')+' · v25</div></header>'}
 icons.logs='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
 icons.alg='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
 function nav(){return '<nav class="'+(MINI?'mini':'')+'"><button class="navtog" onclick="togNav()">☰</button>'+['home','insp','logs','rep'].concat(ADM?['team']:[]).map(k=>'<button class="'+(tab===k?'on':'')+'" onclick="tab=\''+k+'\';R()">'+icons[k]+t(k)+(k==='team'&&reqs.length?' ('+reqs.length+')':'')+(k==='logs'&&alertN()?' ('+alertN()+')':'')+'</button>').join('')+'</nav>'}
@@ -467,7 +472,8 @@ function expSum(){const [a,b]=rng(),V=s.recv.filter(r=>r.date>=a&&r.date<=b);if(
  return '<p class="meta" style="margin-top:10px"><b>'+T('exsum')+'</b>: '+T('etot')+' '+V.length+' | '+T('xyel')+' '+k('yel')+' | '+T('xred')+' '+k('red')+' | '+T('xexp')+' '+k('exp')+' | '+T('bs_quar')+' '+n('quar')+' | '+T('bs_rejd')+' '+n('rejd')+' | '+T('bs_disp')+' '+n('disp')+'</p>'}
 function recoHTML(N){const l=[],od=N.filter(isLate).length,ex=s.recv.filter(r=>(r.bs||'active')==='active'&&expInfo(r).k==='exp').length;if(od)l.push('⚠ '+T('late')+': '+od);if(ex)l.push('⚠ '+T('expn')+': '+ex);return l.length?'<p class="meta" style="margin-top:6px"><b>'+T('reco')+'</b><br>'+l.join('<br>')+'</p>':''}
 function tabView(){if(RO()&&tab==='insp')return '<div class="card empty">'+T('viewonly')+'</div>';return ({home,insp:inspV,logs:logsV,rep:repV,team}[tab]||home)()}
-async function xlsx(){if(typeof ExcelJS==='undefined')return toast(T('xlfail'));toast(t('pgm'));
+async function xlsx(){if(PB)return;if(typeof ExcelJS==='undefined')return toast(T('xlfail'));progShow(ar()?'تحميل ملف Excel':'Excel file');await paint();try{await xlsx0()}catch(x){toast('Excel: '+(x&&x.message||x))}finally{progHide()}}
+async function xlsx0(){
  const [a,b]=rng(),W=new ExcelJS.Workbook();W.creator=byName();
  const N=s.notes.filter(n=>n.date>=a&&n.date<=b&&(!rst||n.st===rst)&&(!rq||(n.d+' '+(n.loc||'')).toLowerCase().includes(rq))),C=s.checks.filter(c=>!c.kind&&c.date>=a&&c.date<=b),V=s.recv.filter(r=>r.date>=a&&r.date<=b);
  const dd=v=>v?new Date(v+'T00:00:00Z'):null,FILL=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}),XC={grn:'FF2F9E57',yel:'FFE0A800',red:'FFD2584F',exp:'FF8B1A1A',none:'FF8AA6AE'},cnt=(c,v)=>(c.res||[]).filter(r=>r.v===v).length;
@@ -881,24 +887,32 @@ async function doAuth(){const em=document.getElementById('ae').value.trim(),pw=d
 function trimC(c){try{const w=c.width,h=c.height,ctx=c.getContext('2d'),step=4,cs=Math.max(1,Math.floor(w/80));let last=0;
  outer:for(let y=h-1;y>=0;y-=step){const d=ctx.getImageData(0,y,w,1).data;for(let x=0;x<w;x+=cs){const k=x*4;if(d[k]<245||d[k+1]<245||d[k+2]<245){last=y;break outer}}}
  const nh=Math.min(h,last+32);if(nh>=h-4)return c;const o=document.createElement('canvas');o.width=w;o.height=nh;o.getContext('2d').drawImage(c,0,0);return o}catch(_){return c}}
-async function pdf(id,fname,arch){id=(typeof id==='string')?id:'rpt';const s0=document.getElementById(id);if(!s0||!s0.querySelector('.blk'))return;toast(t('pgm'));
+let PB=null;
+const paint=()=>new Promise(f=>setTimeout(f,30));
+function progShow(title){const t0=Date.now(),el=document.createElement('div');el.id='progbox';el.setAttribute('role','status');
+ el.innerHTML='<div class="pgc"><div class="pgs"></div><b>'+title+'</b><div id="progt">'+(ar()?'جاري التجهيز…':'Preparing…')+'</div><div class="pgb"><i id="progi"></i></div><small id="progs">0 '+(ar()?'ثانية':'s')+'</small></div>';document.body.appendChild(el);
+ PB={el,tm:setInterval(()=>{el.querySelector('#progs').textContent=Math.round((Date.now()-t0)/1000)+' '+(ar()?'ثانية':'s')},500)}}
+function progSet(text,pct){if(!PB)return;PB.el.querySelector('#progt').textContent=text;PB.el.querySelector('#progi').style.width=pct+'%'}
+function progHide(){if(!PB)return;clearInterval(PB.tm);PB.el.remove();PB=null}
+async function pdf(id,fname,arch){if(PB)return;id=(typeof id==='string')?id:'rpt';const s0=document.getElementById(id);if(!s0||!s0.querySelector('.blk'))return;progShow(ar()?'تحميل تقرير PDF':'PDF report');await paint();
  const wrap=document.createElement('div');wrap.style.cssText='position:fixed;left:0;top:0;width:794px;z-index:-9999;pointer-events:none;background:#fff';wrap.innerHTML=s0.outerHTML;document.body.appendChild(wrap);
  const r=wrap.firstElementChild;r.removeAttribute('id');r.classList.add('pm');r.style.cssText='width:794px;max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:#fff';
  try{[...r.querySelectorAll('.blk')].forEach(b=>{const tb=b.querySelector('table.rtbl');if(!tb)return;const rows=[...tb.querySelectorAll('tr')];if(rows.length<=16)return;const head=rows[0],body=rows.slice(1);let prev=b;for(let k=14;k<body.length;k+=14){const nb=document.createElement('div');nb.className='blk';const nt=document.createElement('table');nt.className='rtbl';nt.appendChild(head.cloneNode(true));body.slice(k,k+14).forEach(x=>nt.appendChild(x));nb.appendChild(nt);prev.after(nb);prev=nb}});
  await Promise.race([Promise.all([...r.querySelectorAll('img')].map(im=>im.complete?0:new Promise(f=>{im.onload=im.onerror=f}))),new Promise(f=>setTimeout(f,4000))]);
  const bl=[...r.querySelectorAll('.blk')],doc=new jspdf.jsPDF('p','mm','a4'),W=210,H=297,M=12,MT=22,FT=9,w=W-2*M,ph=H-MT-M-FT;let y=MT,lg=null;
  try{const im=r.querySelector('.cvlogo img')||r.querySelector('.rh img');if(im&&im.naturalWidth){const c0=document.createElement('canvas');c0.width=im.naturalWidth;c0.height=im.naturalHeight;c0.getContext('2d').drawImage(im,0,0);lg={d:c0.toDataURL('image/png'),r:im.naturalWidth/im.naturalHeight}}}catch(_){lg=null}
- for(const b of bl){let c=await html2canvas(b,{scale:2,backgroundColor:'#ffffff',windowWidth:860,onclone:d=>{const rt=d.documentElement.style;rt.setProperty('--bg','#ffffff');rt.setProperty('--soft','#f1f5f7');rt.setProperty('--line','#cccccc')}});
+ let bi=0;for(const b of bl){progSet((ar()?'جاري تجهيز الجزء ':'Part ')+(++bi)+' / '+bl.length,Math.round((bi-1)/bl.length*95));await paint();let c=await html2canvas(b,{ignoreElements:el=>(el.parentElement===document.body&&el!==wrap)||(el!==b&&el.classList&&el.classList.contains('blk')&&!el.contains(b)),scale:2,backgroundColor:'#ffffff',windowWidth:860,onclone:d=>{const rt=d.documentElement.style;rt.setProperty('--bg','#ffffff');rt.setProperty('--soft','#f1f5f7');rt.setProperty('--line','#cccccc')}});
   if(!(b.classList&&b.classList.contains('cover')))c=trimC(c);const h=c.height*w/c.width;
   if(b.dataset&&b.dataset.pb&&y>MT){doc.addPage();y=MT}
-  if(h<=ph){if(y+h>H-M-FT){doc.addPage();y=MT}doc.addImage(c.toDataURL('image/jpeg',.93),'JPEG',M,y,w,h);y+=h+3}
-  else if(h<=ph*1.3){if(y>MT){doc.addPage();y=MT}const ww=w*ph/h;doc.addImage(c.toDataURL('image/jpeg',.93),'JPEG',M+(w-ww)/2,y,ww,ph);y+=ph+3}
-  else{if(y>MT){doc.addPage();y=MT}const sh=Math.floor(ph*c.width/w);for(let o=0;o<c.height;o+=sh){if(o>0){doc.addPage();y=MT}const sl=document.createElement('canvas');sl.width=c.width;sl.height=Math.min(sh,c.height-o);sl.getContext('2d').drawImage(c,0,o,c.width,sl.height,0,0,c.width,sl.height);const hh=sl.height*w/c.width;doc.addImage(sl.toDataURL('image/jpeg',.93),'JPEG',M,y,w,hh);y+=hh+3}}}
+  if(h<=ph){if(y+h>H-M-FT){doc.addPage();y=MT}doc.addImage(c.toDataURL('image/jpeg',.88),'JPEG',M,y,w,h);y+=h+3}
+  else if(h<=ph*1.3){if(y>MT){doc.addPage();y=MT}const ww=w*ph/h;doc.addImage(c.toDataURL('image/jpeg',.88),'JPEG',M+(w-ww)/2,y,ww,ph);y+=ph+3}
+  else{if(y>MT){doc.addPage();y=MT}const sh=Math.floor(ph*c.width/w);for(let o=0;o<c.height;o+=sh){if(o>0){doc.addPage();y=MT}const sl=document.createElement('canvas');sl.width=c.width;sl.height=Math.min(sh,c.height-o);sl.getContext('2d').drawImage(c,0,o,c.width,sl.height,0,0,c.width,sl.height);const hh=sl.height*w/c.width;doc.addImage(sl.toDataURL('image/jpeg',.88),'JPEG',M,y,w,hh);y+=hh+3}}}
  const n=doc.getNumberOfPages(),lab=String(fname||'Quality Report').replace(/\.pdf$/i,'').replace(/[^\x20-\x7e]/g,'').replace(/_/g,' '),hd=String(s.hotel||'').replace(/[^\x20-\x7e]/g,'').trim()||'Quality Inspection';
  for(let k=1;k<=n;k++){doc.setPage(k);
   if(k>1){try{if(lg)doc.addImage(lg.d,'PNG',M,5,9*lg.r,9);doc.setFontSize(9);doc.setTextColor(90);doc.text(hd+'  -  Audit Report',W-M,11,{align:'right'});doc.setDrawColor(18,161,173);doc.line(M,16,W-M,16)}catch(_){}}
   doc.setFontSize(8);doc.setTextColor(120);doc.text(lab+'   |   '+k+' / '+n,W/2,H-7,{align:'center'})}
- doc.save(fname||('Quality_Report_'+(rm==='day'?rd:rmo)+'.pdf'));if(arch!==false)archiveRpt('PDF')}catch(x){toast('PDF: '+(x&&x.message||x))}wrap.remove()}
+ progSet(ar()?'جاري حفظ الملف…':'Saving file…',100);await paint();
+ doc.save(fname||('Quality_Report_'+(rm==='day'?rd:rmo)+'.pdf'));if(arch!==false)archiveRpt('PDF')}catch(x){toast('PDF: '+(x&&x.message||x))}wrap.remove();progHide()}
 AU.onAuthStateChanged(async u=>{if(!u){ME=null;gate='auth';return R()}
  try{await u.reload();ME={id:u.uid,name:u.displayName||u.email,email:u.email};if(!u.emailVerified){gate='ver';return R()}
  await u.getIdToken(true);ADM=(u.email||'').toLowerCase()===MANAGER_EMAIL.toLowerCase();
