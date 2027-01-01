@@ -1,4 +1,4 @@
-const C='qi-v27',A=['./','./index.html','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const C='qi-v28',A=['./','./index.html','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const F='https://www.gstatic.com/firebasejs/10.12.2/firebase-',J='https://cdnjs.cloudflare.com/ajax/libs/';
 const LIB=[F+'app-compat.js',F+'auth-compat.js',F+'firestore-compat.js',F+'messaging-compat.js',J+'html2canvas/1.4.1/html2canvas.min.js',J+'jspdf/2.5.1/jspdf.umd.min.js',J+'exceljs/4.4.0/exceljs.min.js'];
 // المكتبات بتتخزن من أول مرة عشان التطبيق يفتح من غير نت
