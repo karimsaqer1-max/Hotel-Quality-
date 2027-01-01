@@ -232,8 +232,8 @@ async function pick(inp,multi){const a=[...inp.files].slice(0,multi?5:1);const o
 const inR=n=>(!f.from||n.date>=f.from)&&(!f.to||n.date<=f.to);
 function deptChips(){return '<div class="chips">'+Object.keys(D).map(k=>'<label class="chip" style="margin:0"><input type="checkbox" name="dp" value="'+k+'">'+dn(k)+'</label>').join('')+'</div>'}
 function radios(name,keys,labels,def){return '<div class="chips">'+keys.map((k,i)=>'<label class="chip'+(k===def?' on':'')+'" style="margin:0"><input type="radio" name="'+name+'" value="'+k+'"'+(k===def?' checked':'')+'>'+labels[i]+'</label>').join('')+'</div>'}
-function head(){return '<header><div class="top">'+logoImg()+'<div><h1><span id="ht">'+e(s.hotel||'Hotel')+'</span> — '+e(appName())+'</h1><div class="sub">'+new Date().toLocaleDateString(ar()?'ar-EG':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</div></div><div style="margin-inline-start:auto;display:flex;gap:6px"><button class="lang" onclick="tab=\'recv\';rsub=\'exp\';R()">🔔'+(alertN()?'<b style="background:#d2584f;border-radius:9px;padding:0 6px;margin-inline-start:4px;font-size:12px">'+alertN()+'</b>':'')+'</button><button class="lang" onclick="togTheme()">'+thIcon()+'</button><button class="lang" onclick="cycAcc()">🎨</button><button class="lang" onclick="s.lang=ar()?\'en\':\'ar\';save();R()">'+t('lg')+'</button></div></div>'+
-'<div class="hotel"><span>'+t('hotel')+'</span>'+(HL().length>1?'<select style="margin-top:4px;background:#ffffff26;border:1px solid #ffffff66;color:#fff" onchange="switchH(this.value)">'+HL().map(x=>'<option style="color:#000" value="'+x.id+'"'+(x.id===curH?' selected':'')+'>'+e(x.name||'—')+'</option>').join('')+'</select>':'')+'<input id="hn" value="'+e(s.hotel)+'" placeholder="'+t('hph')+'" oninput="hotelSet(this.value)"'+(ADM?'':' disabled')+'>'+(ADM?'<a href="#" style="color:#fff;font-size:13px" onclick="addHotel();return false">+ '+t('addh')+'</a>':'')+'</div><div class="who">'+e(ME?(ME.name||ME.email||''):'')+' · '+t(ADM?'mgr':(ROLE&&L['n_rl_'+ROLE]?'n_rl_'+ROLE:'role'))+(ME?' · <a href="#" style="color:#fff" onclick="signOutApp();return false">'+t('so')+'</a>':'')+' · v36</div></header>'}
+function head(){return '<header><div class="top">'+logoImg()+'<div><h1><span id="ht">'+e(s.hotel||'Hotel')+'</span> — '+e(appName())+'</h1><div class="sub">'+new Date().toLocaleDateString(ar()?'ar-EG':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</div></div><div style="margin-inline-start:auto;display:flex;gap:6px"><button class="lang" onclick="tab=\'recv\';rsub=\'exp\';R()">🔔'+(alertN()?'<b style="background:#d2584f;border-radius:9px;padding:0 6px;margin-inline-start:4px;font-size:12px">'+alertN()+'</b>':'')+'</button><button class="lang" onclick="togTheme()">'+thIcon()+'</button><button class="lang" onclick="openPal()">🎨</button><button class="lang" onclick="s.lang=ar()?\'en\':\'ar\';save();R()">'+t('lg')+'</button></div></div>'+
+'<div class="hotel"><span>'+t('hotel')+'</span>'+(HL().length>1?'<select style="margin-top:4px;background:#ffffff26;border:1px solid #ffffff66;color:#fff" onchange="switchH(this.value)">'+HL().map(x=>'<option style="color:#000" value="'+x.id+'"'+(x.id===curH?' selected':'')+'>'+e(x.name||'—')+'</option>').join('')+'</select>':'')+'<input id="hn" value="'+e(s.hotel)+'" placeholder="'+t('hph')+'" oninput="hotelSet(this.value)"'+(ADM?'':' disabled')+'>'+(ADM?'<a href="#" style="color:#fff;font-size:13px" onclick="addHotel();return false">+ '+t('addh')+'</a>':'')+'</div><div class="who">'+e(ME?(ME.name||ME.email||''):'')+' · '+t(ADM?'mgr':(ROLE&&L['n_rl_'+ROLE]?'n_rl_'+ROLE:'role'))+(ME?' · <a href="#" style="color:#fff" onclick="signOutApp();return false">'+t('so')+'</a>':'')+' · v37</div></header>'}
 icons.logs='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
 icons.alg='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
 function nav(){return '<nav class="'+(MINI?'mini':'')+'"><button class="navtog" onclick="togNav()">☰</button>'+['home','insp','logs','rep'].concat(ADM?['team']:[]).map(k=>'<button class="'+(tab===k?'on':'')+'" onclick="dt=null;tab=\''+k+'\';R()">'+icons[k]+t(k)+(k==='team'&&reqs.length?' ('+reqs.length+')':'')+(k==='logs'&&alertN()?' ('+alertN()+')':'')+'</button>').join('')+'</nav>'}
@@ -979,9 +979,42 @@ let pendLogo='';
 function shrinkN(file,max){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/png'))};im.onerror=()=>r('');im.src=fr.result};fr.readAsDataURL(file)})}
 async function pickLogo(inp){const f=inp.files[0];if(!f)return;pendLogo=await shrinkN(f,160);const b=document.getElementById('lgp');if(b)b.innerHTML=pendLogo?'<img src="'+pendLogo+'" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover">':''}
 async function saveBrand(rm){const logos=Object.assign({},s.brand.logos||{});if(rm)delete logos[curH];else if(pendLogo)logos[curH]=pendLogo;try{await DB.doc('settings/brand').set({name:document.getElementById('bn').value.trim(),logos});pendLogo='';toast(t('saved'));R()}catch(_){toast('Not saved')}}
-const ACC=['teal','blue','olive','purple'];
-function applyAcc(){try{document.documentElement.setAttribute('data-accent',localStorage.getItem('qi-c')||'teal')}catch(_){}}
-function cycAcc(){let c='teal';try{c=localStorage.getItem('qi-c')||'teal'}catch(_){}const v=ACC[(ACC.indexOf(c)+1)%ACC.length];try{localStorage.setItem('qi-c',v)}catch(_){}applyAcc();R()}
+// ألوان التطبيق: كل جهاز بيختار لنفسه
+const GOLD=['#e6c65c','#b8902a'];
+const plain=(k,a,en,c1,c2,d1,d2)=>({k,a,en,g:[c1,c2],b:[c1,c2],on:'#fff',p:c1,p2:c2,pd:d1,p2d:d2});
+const gold=(k,a,en,g1,g2,p2,p2d)=>({k,a,en,g:[g1,g2],b:GOLD,on:'#1d1a10',p:'#8c6a10',p2,pd:'#e0bd5a',p2d,gold:true});
+const PALS=[
+ gold('navygold','كحلي ودهبي','Navy & gold','#1d3a66','#0c1d38','#14355f','#9dbbe6'),
+ gold('blackgold','أسود ودهبي','Black & gold','#2c2c30','#0d0d0f','#2a2a2e','#e8e2cf'),
+ gold('emeraldgold','زمردي ودهبي','Emerald & gold','#12694f','#073a2c','#0d5540','#7fd1b4'),
+ gold('winegold','نبيتي ودهبي','Burgundy & gold','#7d2238','#430f1e','#6b1c30','#e79aad'),
+ plain('goldlux','دهبي','Gold','#a87f1c','#6e500c','#e0bd5a','#efd692'),
+ plain('teal','تركواز','Teal','#12a1ad','#14355f','#2fbcc7','#4f9fd0'),
+ plain('blue','أزرق','Blue','#3f8fc6','#1f6a9e','#5fb0e4','#8cc8ee'),
+ plain('olive','زيتي','Olive','#6c9a4b','#3f6a28','#93c06f','#b4d89a'),
+ plain('purple','بنفسجي','Purple','#8a6fd1','#5a409f','#a992e6','#c3b2ef'),
+ plain('rose','وردي','Rose','#c9557a','#8e2f52','#e77ba0','#f2a5bf'),
+ plain('orange','طوبي','Terracotta','#c8662f','#8a3d14','#ee8a52','#f5ae84'),
+ plain('slate','رمادي','Slate','#5b7285','#2e3f4e','#8aa5bb','#b3c6d6')];
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const mix=(h,to,t)=>{const n=parseInt(h.slice(1),16),m=parseInt(to.slice(1),16);return'#'+[16,8,0].map(b=>Math.round((n>>b&255)*(1-t)+(m>>b&255)*t).toString(16).padStart(2,'0')).join('')};
+const deep=h=>{let c=h;for(let i=0;i<8&&lum(c)>.55;i++)c=mix(c,'#000000',.15);return c}; // عشان الكلام الأبيض يفضل مقروء
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(_){return null}};
+function custom(){let v={c1:'#12a1ad',c2:'#14355f',gold:false};try{v=Object.assign(v,JSON.parse(store('qi-cu')||'{}'))}catch(_){}return v}
+function curPal(){const k=store('qi-c')||'teal';if(k!=='custom')return PALS.find(p=>p.k===k)||PALS.find(p=>p.k==='teal');
+ const v=custom(),a=deep(v.c1),b=deep(v.c2);if(v.gold)return gold('custom','','',a,b,b,mix(b,'#ffffff',.6));return plain('custom','','',a,b,mix(a,'#ffffff',.3),mix(b,'#ffffff',.5))}
+function applyAcc(){const p=curPal(),R0=':root:root:root',dk='{--pri:'+p.pd+';--pri2:'+p.p2d+'}',lg=(a,c)=>'linear-gradient('+a+'deg,'+c[0]+','+c[1]+')';
+ let el=document.getElementById('pal');if(!el){el=document.createElement('style');el.id='pal';document.head.appendChild(el)}
+ el.textContent=R0+'{--pri:'+p.p+';--pri2:'+p.p2+'}@media(prefers-color-scheme:dark){'+R0+':not([data-theme="light"])'+dk+'}'+R0+'[data-theme="dark"]'+dk+
+  'header{background:'+lg(150,p.g)+'}.btn:not(.alt),.fab,nav button.on{background:'+lg(135,p.b)+';color:'+p.on+'}h2::before{background:'+lg(180,p.b)+'}.chip.on{background:'+p.b[0]+';border-color:'+p.b[0]+';color:'+p.on+'}'+
+  (p.gold?'header{border-bottom:3px solid '+GOLD[0]+'}header h1{color:#f5dc86}.card{border-inline-start:1px solid '+GOLD[1]+'55}':'');
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=p.g[1];document.documentElement.setAttribute('data-accent',p.k)}
+function setPal(k){store('qi-c',k);applyAcc();openPal()}
+function setCustom(){const q=i=>document.getElementById(i);store('qi-cu',JSON.stringify({c1:q('cu1').value,c2:q('cu2').value,gold:q('cug').checked}));setPal('custom')}
+function openPal(){const cur=curPal().k,v=custom(),y=(document.querySelector('#palbox .card')||{}).scrollTop||0,
+ sw=p=>'<button type="button" onclick="setPal(\''+p.k+'\')" style="border:2.5px solid '+(p.k===cur?'var(--ink)':'transparent')+';border-radius:16px;background:var(--soft);color:var(--ink);padding:6px;font:inherit;font-size:13px;cursor:pointer"><span style="display:block;height:38px;border-radius:10px;background:linear-gradient(135deg,'+p.g[0]+','+p.g[1]+');border-bottom:7px solid '+p.b[0]+'"></span>'+(ar()?p.a:p.en)+(p.k===cur?' ✓':'')+'</button>';
+ const o=box('palbox','<h2>🎨 '+(ar()?'ألوان التطبيق':'App colors')+'</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+PALS.map(sw).join('')+'</div><h3 style="margin:16px 0 6px">'+(ar()?'اختار ألوانك':'Your own colors')+(cur==='custom'?' ✓':'')+'</h3><div class="row"><div><label>'+(ar()?'اللون الأول':'First')+'</label><input type="color" id="cu1" value="'+v.c1+'" style="height:46px;padding:4px"></div><div><label>'+(ar()?'اللون التاني':'Second')+'</label><input type="color" id="cu2" value="'+v.c2+'" style="height:46px;padding:4px"></div></div><label class="chip" style="margin-top:8px"><input type="checkbox" id="cug"'+(v.gold?' checked':'')+'> '+(ar()?'مع لمسة دهبي':'With gold accent')+'</label><button class="btn" style="width:100%" onclick="setCustom()">'+(ar()?'طبّق ألواني':'Apply')+'</button><button class="btn alt" style="width:100%;margin-top:8px" onclick="document.getElementById(\'palbox\').remove()">'+(ar()?'تمام':'Done')+'</button>');
+ o.querySelector('.card').scrollTop=y}
 applyAcc();
 const HL=()=>s.hotels.length?s.hotels:[{id:'h1',name:legacyName}];
 function applyH(){const f=x=>(x.h||'h1')===curH;s.notes=RAW.notes.filter(f);s.recv=RAW.recv.filter(f);s.checks=RAW.checks.filter(f);const h=HL().find(x=>x.id===curH)||HL()[0];s.hotel=h?h.name:legacyName}
